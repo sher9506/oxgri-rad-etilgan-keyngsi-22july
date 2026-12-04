@@ -49,22 +49,33 @@ function nasherOrb(canvas, opts = {}) {
       haze(C - ox, C - oy, R * 1.1, "rgba(255,120,200,.14)", "rgba(255,120,200,0)");
       haze(C, C, R * 0.75, "rgba(255,245,255,.85)", "rgba(190,150,255,0)");
     } else {
-      // yorug' mavzu: rangli halo ustida oq o'zak — oq fonda ham "yonib turgan" ko'rinadi
-      haze(C + ox, C + oy, R * 1.35, "rgba(124,92,255,.34)", "rgba(124,92,255,0)");
-      haze(C - ox, C - oy, R * 1.2, "rgba(240,96,190,.24)", "rgba(240,96,190,0)");
-      haze(C, C, R * 0.8, "rgba(104,70,240,.6)", "rgba(104,70,240,0)");
-      haze(C, C, R * 0.34, "rgba(255,255,255,.95)", "rgba(255,255,255,0)");
+      // yorug' mavzu: rangli jonli plazma buluti (aurora) — ustidagi tolalar unda nur bo'lib yonadi
+      const blob = (ph, sp, rad, c) => haze(C + Math.cos(t * sp + ph) * R * 0.42, C + Math.sin(t * sp * 1.3 + ph) * R * 0.42, R * rad, `rgba(${c},.9)`, `rgba(${c},0)`);
+      blob(0, 0.9, 1.05, "112,70,255"); blob(2.1, 1.2, 0.95, "255,70,190");
+      blob(4.2, 0.7, 0.95, "50,120,255"); blob(1, 1.5, 0.7, "40,205,255");
+      haze(C, C, R * (0.5 + 0.12 * Math.sin(t * 2.4)), "rgba(255,255,255,.95)", "rgba(255,255,255,0)");
     }
     ctx.lineCap = "round"; ctx.lineJoin = "round";
     for (const p of P) {
       const n = p.tail.length; if (n < 4) continue;
       const k = p.tail[n - 1][2], mid = Math.floor(n / 2);
+      if (!dark) {
+        // rangli iz (bulutdan tashqarida ham ko'rinadi) + ustidan oq nurli o'zak
+        const w = dpr * p.w * k;
+        ctx.strokeStyle = `hsla(${p.h},95%,58%,${0.3 * k})`; ctx.lineWidth = w * 1.4; strand(p.tail, 0, n);
+        ctx.globalCompositeOperation = "lighter";
+        ctx.strokeStyle = `hsla(${p.h},100%,85%,${0.55 * k})`; ctx.lineWidth = Math.max(0.5, w * 0.8); strand(p.tail, mid, n);
+        const [hx, hy] = p.tail[n - 2];
+        ctx.fillStyle = "rgba(255,255,255,.95)"; ctx.beginPath(); ctx.arc(hx, hy, Math.max(0.7, w * (small ? 0.7 : 1.1)), 0, 6.3); ctx.fill();
+        ctx.globalCompositeOperation = "source-over";
+        continue;
+      }
       // keng, deyarli shaffof qatlam = yumshoq nur; ustidan ingichka o'zak
-      ctx.strokeStyle = dark ? `hsla(${p.h},95%,70%,${0.05 * k})` : `hsla(${p.h},95%,62%,${0.09 * k})`;
+      ctx.strokeStyle = `hsla(${p.h},95%,70%,${0.05 * k})`;
       ctx.lineWidth = dpr * 5 * p.w * k; strand(p.tail, 0, n);
-      ctx.strokeStyle = dark ? `hsla(${p.h},95%,74%,${0.16 * k})` : `hsla(${p.h},92%,56%,${0.42 * k})`;
+      ctx.strokeStyle = `hsla(${p.h},95%,74%,${0.16 * k})`;
       ctx.lineWidth = dpr * 1.6 * p.w * k; strand(p.tail, 0, n);
-      ctx.strokeStyle = dark ? `hsla(${p.h},100%,88%,${0.42 * k})` : `hsla(${p.h},100%,92%,${0.85 * k})`;
+      ctx.strokeStyle = `hsla(${p.h},100%,88%,${0.42 * k})`;
       ctx.lineWidth = Math.max(0.5, dpr * 0.7 * p.w * k); strand(p.tail, mid, n);
     }
   }
