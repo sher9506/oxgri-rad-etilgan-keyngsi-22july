@@ -3,7 +3,7 @@
 function nasherOrb(canvas, opts = {}) {
   const dpr = Math.min(2, window.devicePixelRatio || 1), size = opts.size || canvas.clientWidth || 56;
   canvas.width = canvas.height = size * dpr;
-  const ctx = canvas.getContext("2d"), R = size * dpr * 0.3, C = size * dpr / 2;
+  const ctx = canvas.getContext("2d"), R = size * dpr * 0.26, C = size * dpr / 2;
   const small = size < 100;
   // kichik o'lchamda kamroq tola: telefonda yengil ishlashi uchun
   const N = opts.count || (small ? 46 : 150), TAIL = small ? 26 : 46, SPEED = opts.speed || 1.9;
@@ -49,20 +49,22 @@ function nasherOrb(canvas, opts = {}) {
       haze(C - ox, C - oy, R * 1.1, "rgba(255,120,200,.14)", "rgba(255,120,200,0)");
       haze(C, C, R * 0.75, "rgba(255,245,255,.85)", "rgba(190,150,255,0)");
     } else {
-      haze(C + ox, C + oy, R * 1.25, "rgba(120,90,240,.20)", "rgba(120,90,240,0)");
-      haze(C - ox, C - oy, R * 1.1, "rgba(230,90,180,.12)", "rgba(230,90,180,0)");
-      haze(C, C, R * 0.7, "rgba(110,70,230,.45)", "rgba(110,70,230,0)");
+      // yorug' mavzu: rangli halo ustida oq o'zak — oq fonda ham "yonib turgan" ko'rinadi
+      haze(C + ox, C + oy, R * 1.35, "rgba(124,92,255,.34)", "rgba(124,92,255,0)");
+      haze(C - ox, C - oy, R * 1.2, "rgba(240,96,190,.24)", "rgba(240,96,190,0)");
+      haze(C, C, R * 0.8, "rgba(104,70,240,.6)", "rgba(104,70,240,0)");
+      haze(C, C, R * 0.34, "rgba(255,255,255,.95)", "rgba(255,255,255,0)");
     }
     ctx.lineCap = "round"; ctx.lineJoin = "round";
     for (const p of P) {
       const n = p.tail.length; if (n < 4) continue;
       const k = p.tail[n - 1][2], mid = Math.floor(n / 2);
       // keng, deyarli shaffof qatlam = yumshoq nur; ustidan ingichka o'zak
-      ctx.strokeStyle = dark ? `hsla(${p.h},95%,70%,${0.05 * k})` : `hsla(${p.h},80%,50%,${0.045 * k})`;
+      ctx.strokeStyle = dark ? `hsla(${p.h},95%,70%,${0.05 * k})` : `hsla(${p.h},95%,62%,${0.09 * k})`;
       ctx.lineWidth = dpr * 5 * p.w * k; strand(p.tail, 0, n);
-      ctx.strokeStyle = dark ? `hsla(${p.h},95%,74%,${0.16 * k})` : `hsla(${p.h},80%,46%,${0.16 * k})`;
+      ctx.strokeStyle = dark ? `hsla(${p.h},95%,74%,${0.16 * k})` : `hsla(${p.h},92%,56%,${0.42 * k})`;
       ctx.lineWidth = dpr * 1.6 * p.w * k; strand(p.tail, 0, n);
-      ctx.strokeStyle = dark ? `hsla(${p.h},100%,88%,${0.42 * k})` : `hsla(${p.h},85%,40%,${0.4 * k})`;
+      ctx.strokeStyle = dark ? `hsla(${p.h},100%,88%,${0.42 * k})` : `hsla(${p.h},100%,92%,${0.85 * k})`;
       ctx.lineWidth = Math.max(0.5, dpr * 0.7 * p.w * k); strand(p.tail, mid, n);
     }
   }
