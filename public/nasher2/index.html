@@ -86,7 +86,8 @@ main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;oversc
 @media (prefers-reduced-motion:reduce){.nz .beam,.nz .read,.nz .panL,.nz .panR,.nz .glow{animation:none!important}.st.run span{animation:none!important;color:var(--ink);background:none}}
 .welcome{padding:26px 4px 6px;text-align:left}
 .welcome h2{font:800 28px/1.15 Manrope,sans-serif;letter-spacing:-.02em;margin:0 0 6px;text-wrap:balance}
-.welcome p{color:var(--muted);margin:0 0 18px;font-size:15px}
+.welcome p{color:var(--muted);margin:0 0 16px;font-size:15px}
+.welcome .sugg button{padding:14px 15px;font-size:14.5px;line-height:1.35}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .grid button{all:unset;cursor:pointer;border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:8px;min-height:104px}
 .grid .tag{font:700 10.5px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
@@ -203,7 +204,7 @@ textarea,textarea:focus,textarea:focus-visible{outline:none!important;box-shadow
 const TG = window.Telegram && Telegram.WebApp;
 const API = "https://mrxdoeeyxawcwrndyrwp.supabase.co/functions/v1/nasher2-api";
 const DOCS = {"-111453":"Jinoyat kodeksi","-111460":"Jinoyat-protsessual kodeksi","-97664":"Ma'muriy javobgarlik kodeksi","-111189":"Fuqarolik kodeksi (1-qism)","-180552":"Fuqarolik kodeksi (2-qism)","-3517337":"Fuqarolik protsessual kodeksi","-104720":"Oila kodeksi","-6257288":"Mehnat kodeksi","-6445145":"Konstitutsiya","-4674902":"Soliq kodeksi","-1592419":"Oliy sud Plenumi №6 (2007)","-1452654":"Oliy sud Plenumi №9 (2002)","-7469894":"Oliy sud Plenumi №6 (1999)"};
-const STARTERS = [["Jinoyat", "Ekstremistik videoni telefonda saqlash uchun qanday javobgarlik bor?"], ["Ma'muriy", "Yengil tan jarohati takrorlansa, qaysi modda qo'llanadi?"], ["Mehnat", "Ishxonadagi shahvoniy shilqimlik uchun qanday javobgarlik bor?"], ["Fuqarolik", "Og'zaki kelishuv bilan ish bajardim, haq to'lanmadi. Nima qilaman?"]];
+const STARTERS = ["O'zimni himoya qilib, hujum qilgan odamni jarohatladim. Javobgar bo'lamanmi?", "Kartamdan firibgarlar pul yechib oldi. Bank qaytarishi shartmi?", "Do'stim mashinamni so'ramay olib ketib, urib yubordi. Bu o'g'irlikmi?", "Qo'shnining iti bolamni tishladi. Kim javob beradi?"];
 const $ = (s) => document.querySelector(s), list = $("#list"), scroller = $("#scroll"), q = $("#q"), send = $("#send"), mic = $("#mic");
 let busy = false, ses = null, ism = "";
 if (TG) { TG.ready(); TG.expand(); try { TG.setHeaderColor("#f6f8fc"); TG.setBackgroundColor("#f6f8fc"); TG.setBottomBarColor?.("#f6f8fc"); TG.disableVerticalSwipes?.(); } catch (e) {}
@@ -255,8 +256,8 @@ const docOf = (url) => { const m = url.match(/docs\/(-?\d+)/); return m ? (DOCS[
 const scrollDown = () => scroller.scrollTo({ top: scroller.scrollHeight, behavior: "smooth" });
 
 function welcome() {
-  list.innerHTML = `<div class="welcome"><h2>${ism ? "Assalomu alaykum, " + esc(ism) + "!" : "Assalomu alaykum!"}</h2><p>Savolingizni yozing yoki ovozli ayting. Javob lex.uz'dagi amaldagi qonun matnini o'qib tayyorlanadi.</p><div class="grid">${STARTERS.map(([t, s]) => `<button class="g"><div class="tag">${t}</div><span>${esc(s)}</span></button>`).join("")}</div></div>`;
-  list.querySelectorAll(".grid button").forEach((b) => b.onclick = () => ask(b.querySelector("span").textContent));
+  list.innerHTML = `<div class="welcome"><h2>${ism ? "Assalomu alaykum, " + esc(ism) + "!" : "Assalomu alaykum!"}</h2><p>Savolingizni yozing yoki ayting.</p><div class="sugg">${STARTERS.map((t) => `<button class="g">${esc(t)}</button>`).join("")}</div></div>`;
+  list.querySelectorAll(".welcome .sugg button").forEach((b) => b.onclick = () => ask(b.textContent));
 }
 function addMe(text) { list.querySelector(".welcome")?.remove(); const d = document.createElement("div"); d.className = "me"; d.textContent = text; list.appendChild(d); }
 function addAnswer(r) {
