@@ -27,11 +27,11 @@ button{font:inherit;color:inherit}
 .app{position:fixed;z-index:1;left:0;right:0;top:0;height:var(--vh,100dvh);display:flex}
 .chat{flex:1;min-width:0;display:flex;flex-direction:column}
 header{margin:calc(var(--st) + 8px) 10px 0;border-radius:22px;padding:8px 8px 8px 8px;display:flex;align-items:center;gap:8px;flex:none}
-.logo{width:36px;height:36px;border-radius:12px;background:linear-gradient(145deg,#1b2a52,#0f1626);border:1px solid var(--gb);color:#fff;display:grid;place-items:center;flex:none}
+.logo{width:38px;height:38px;border-radius:50%;object-fit:cover;border:1px solid var(--gb);flex:none;background:#eef1f6}
 .logo svg{width:20px;height:20px}
 header .t{min-width:0}
 header b{font:800 16px Manrope,sans-serif;display:block;line-height:1.15}
-header small{font-size:11.5px;color:var(--muted);display:flex;align-items:center;gap:5px}
+header small{font-size:11.5px;color:var(--muted);display:flex;align-items:center;gap:5px;white-space:nowrap}
 .live{width:6px;height:6px;border-radius:50%;background:var(--good);box-shadow:0 0 0 3px rgba(31,138,76,.15)}
 .icon{all:unset;cursor:pointer;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:var(--ink);flex:none}
 .icon:active{background:var(--soft)}
@@ -67,17 +67,22 @@ main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;oversc
 @keyframes spin{to{transform:rotate(360deg)}}
 .timer{font-variant-numeric:tabular-nums}
 .think{display:flex;align-items:center;gap:12px}
-.nz{width:44px;height:44px;flex:none;--a:#6ea8ff;--b:#5fd4b0;--r:#b9a8ff}
-.nz .ink{stroke:var(--ink)}.nz .pan{stroke:none}.nz .pan.a{fill:var(--a)}.nz .pan.b{fill:var(--b)}.nz .read{stroke:var(--r)}
-.nz .beam{transform-box:view-box;transform-origin:24px 14px;animation:weigh 2.4s ease-in-out infinite}
-@keyframes weigh{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
-.nz .read{stroke-dasharray:1;stroke-dashoffset:1;animation:rd 2.4s cubic-bezier(.65,0,.35,1) infinite}
+.nz{width:56px;height:56px;flex:none;overflow:visible}
+.nz .ink{stroke:var(--ink)}
+.nz .beam{transform-box:view-box;transform-origin:32px 16px;animation:weigh 2.8s cubic-bezier(.45,.05,.3,1) infinite}
+.nz .panL,.nz .panR{transform-box:view-box;animation:hang 2.8s cubic-bezier(.45,.05,.3,1) infinite}
+.nz .panL{transform-origin:12px 16px}.nz .panR{transform-origin:52px 16px}
+@keyframes weigh{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+@keyframes hang{0%,100%{transform:rotate(7deg)}50%{transform:rotate(-7deg)}}
+.nz .glow{animation:glow 2.8s ease-in-out infinite;transform-box:view-box;transform-origin:32px 54px}
+@keyframes glow{0%,100%{opacity:.25;transform:scaleX(.8)}50%{opacity:.5;transform:scaleX(1)}}
+.nz .read{stroke-dasharray:1;stroke-dashoffset:1;animation:rd 2.8s cubic-bezier(.65,0,.35,1) infinite}
 @keyframes rd{60%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
 .st.run span{background:linear-gradient(90deg,var(--muted) 40%,var(--ink) 50%,var(--muted) 60%) 0 0/200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shim 2s linear infinite}
 @keyframes shim{to{background-position:-200% 0}}
 .chip:active,.sugg button:active,.grid button:active{transform:scale(.97)}
 .chip,.sugg button,.grid button{transition:transform .12s}
-@media (prefers-reduced-motion:reduce){.nz .beam,.nz .read{animation:none!important}.st.run span{animation:none!important;color:var(--ink);background:none}}
+@media (prefers-reduced-motion:reduce){.nz .beam,.nz .read,.nz .panL,.nz .panR,.nz .glow{animation:none!important}.st.run span{animation:none!important;color:var(--ink);background:none}}
 .welcome{padding:26px 4px 6px;text-align:left}
 .welcome h2{font:800 28px/1.15 Manrope,sans-serif;letter-spacing:-.02em;margin:0 0 6px;text-wrap:balance}
 .welcome p{color:var(--muted);margin:0 0 18px;font-size:15px}
@@ -110,8 +115,8 @@ textarea::placeholder{color:var(--muted)}
 .side h5{margin:0;font:800 15px Manrope,sans-serif;padding:6px 8px;display:flex;align-items:center}
 .new{all:unset;cursor:pointer;border-radius:14px;padding:12px 14px;background:var(--inv);color:var(--invt);font:700 14px Manrope,sans-serif;display:flex;align-items:center;gap:8px}
 .hist{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:2px}
-.hist .day{font:700 10.5px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding:12px 10px 4px}
-.hist button{all:unset;cursor:pointer;border-radius:12px;padding:10px 10px;font-size:13.5px;line-height:1.35;color:var(--text);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hist .day{font:700 10.5px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding:10px 10px 3px}
+.hist button{all:unset;cursor:pointer;border-radius:10px;padding:8px 10px;font-size:13.5px;line-height:1.3;color:var(--text);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-sizing:border-box;width:100%}
 .hist button[aria-current="true"]{background:rgba(42,85,214,.1);color:var(--ink);font-weight:600}
 .hist .none{padding:10px;color:var(--muted);font-size:13.5px}
 .theme{all:unset;cursor:pointer;border-radius:14px;padding:11px 14px;background:var(--soft);font:600 13.5px Inter,sans-serif;color:var(--ink);display:flex;align-items:center;gap:10px}
@@ -137,7 +142,10 @@ textarea::placeholder{color:var(--muted)}
 .btns{display:flex;gap:10px;margin-top:14px}
 .btn{all:unset;cursor:pointer;flex:1;text-align:center;font:700 15px Manrope,sans-serif;padding:14px;border-radius:16px;background:var(--inv);color:var(--invt)}
 .btn.sec{background:var(--soft);color:var(--ink);flex:none;padding:14px 18px}
-button:focus-visible,.cite:focus-visible,textarea:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button:focus-visible,.cite:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+textarea,textarea:focus,textarea:focus-visible{outline:none!important;box-shadow:none;-webkit-appearance:none;border:0;background:transparent}
+.bar{transition:box-shadow .2s}
+.bar:focus-within{box-shadow:inset 0 1px 0 var(--gi),0 0 0 2px var(--blue),0 14px 30px -16px rgba(20,30,70,.35)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -152,9 +160,10 @@ button:focus-visible,.cite:focus-visible,textarea:focus-visible{outline:3px soli
   <div class="chat">
     <header class="g">
       <button class="icon" id="menu" aria-label="Suhbatlar tarixi"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
-      <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M7 20h10M5 8h14M5 8l-2.5 6a3 3 0 0 0 5 0L5 8Zm14 0-2.5 6a3 3 0 0 0 5 0L19 8Z"/></svg></div>
-      <div class="t"><b>NaSher AI</b><small><span class="live"></span>lex.uz bugungi tahriri bo'yicha</small></div>
-      <button class="icon" id="yangi2" style="margin-left:auto" aria-label="Yangi suhbat"><svg viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5Z"/></svg></button>
+      <img class="logo" src="logo.jpg" alt="" width="38" height="38">
+      <div class="t"><b>NaSher AI</b><small><span class="live"></span>lex.uz · bugungi tahrir</small></div>
+      <button class="icon" id="theme2" style="margin-left:auto" aria-label="Mavzuni almashtirish"><svg viewBox="0 0 24 24"><path id="themePath" d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg></button>
+      <button class="icon" id="yangi2" aria-label="Yangi suhbat"><svg viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5Z"/></svg></button>
     </header>
     <main id="scroll"><div class="list" id="list"></div></main>
     <form class="bar g" id="form">
@@ -176,18 +185,22 @@ const DOCS = {"-111453":"Jinoyat kodeksi","-111460":"Jinoyat-protsessual kodeksi
 const STARTERS = [["Jinoyat", "Ekstremistik videoni telefonda saqlash uchun qanday javobgarlik bor?"], ["Ma'muriy", "Yengil tan jarohati takrorlansa, qaysi modda qo'llanadi?"], ["Mehnat", "Ishxonadagi shahvoniy shilqimlik uchun qanday javobgarlik bor?"], ["Fuqarolik", "Og'zaki kelishuv bilan ish bajardim, haq to'lanmadi. Nima qilaman?"]];
 const $ = (s) => document.querySelector(s), list = $("#list"), scroller = $("#scroll"), q = $("#q"), send = $("#send"), mic = $("#mic");
 let busy = false, ses = null, ism = "";
-if (TG) { TG.ready(); TG.expand(); try { TG.setHeaderColor("#f6f8fc"); TG.setBackgroundColor("#f6f8fc"); TG.setBottomBarColor?.("#f6f8fc"); TG.disableVerticalSwipes?.(); } catch (e) {} }
+if (TG) { TG.ready(); TG.expand(); try { TG.setHeaderColor("#f6f8fc"); TG.setBackgroundColor("#f6f8fc"); TG.setBottomBarColor?.("#f6f8fc"); TG.disableVerticalSwipes?.(); } catch (e) {}
+  // Telefonda butun ekranni egallaydi; Telegram tugmalari uchun joy --st orqali qoldiriladi
+  try { if (["android", "ios"].includes(TG.platform) && TG.isVersionAtLeast?.("8.0") && !TG.isFullscreen) TG.requestFullscreen(); } catch (e) {}
+}
 const initData = TG ? TG.initData : "";
 // Mavzu: saqlangan tanlov, bo'lmasa Telegram mavzusi
 function setTheme(t, save) {
   document.documentElement.dataset.theme = t;
-  $("#themeIcon").textContent = t === "dark" ? "☀" : "☾"; $("#themeText").textContent = t === "dark" ? "Yorug' mavzu" : "Qorong'i mavzu";
+  $("#themeIcon").textContent = t === "dark" ? "☀" : "☾"; $("#themePath").setAttribute("d", t === "dark" ? "M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z" : "M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"); $("#themeText").textContent = t === "dark" ? "Yorug' mavzu" : "Qorong'i mavzu";
   const c = t === "dark" ? "#0b101c" : "#f6f8fc"; try { TG.setHeaderColor(c); TG.setBackgroundColor(c); TG.setBottomBarColor?.(c); } catch (e) {}
   if (save) try { localStorage.setItem("nasher2-mavzu", t); } catch (e) {}
 }
 let saved = null; try { saved = localStorage.getItem("nasher2-mavzu"); } catch (e) {}
 setTheme(saved || (TG && TG.colorScheme === "dark" ? "dark" : "light"));
-$("#theme").onclick = () => { setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark", true); haptic(); };
+TG?.onEvent?.("themeChanged", () => { if (!saved) setTheme(TG.colorScheme === "dark" ? "dark" : "light"); });
+$("#theme").onclick = $("#theme2").onclick = () => { setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark", true); haptic(); };
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const haptic = (t) => { try { TG.HapticFeedback.impactOccurred(t || "light"); } catch (e) {} };
 const openLink = (u) => { if (TG) TG.openLink(u); else window.open(u, "_blank", "noopener"); };
@@ -196,7 +209,7 @@ const openLink = (u) => { if (TG) TG.openLink(u); else window.open(u, "_blank", 
 const vv = window.visualViewport;
 function fitHeight() { const h = vv ? vv.height : window.innerHeight; document.documentElement.style.setProperty("--vh", h + "px"); window.scrollTo(0, 0); }
 if (vv) { vv.addEventListener("resize", fitHeight); vv.addEventListener("scroll", () => window.scrollTo(0, 0)); }
-window.addEventListener("resize", fitHeight); TG?.onEvent?.("viewportChanged", fitHeight); fitHeight();
+window.addEventListener("resize", fitHeight); ["viewportChanged", "safeAreaChanged", "contentSafeAreaChanged", "fullscreenChanged"].forEach((ev) => TG?.onEvent?.(ev, fitHeight)); fitHeight();
 q.addEventListener("blur", () => setTimeout(fitHeight, 60));
 scroller.addEventListener("touchstart", () => { if (document.activeElement === q) q.blur(); }, { passive: true });
 
@@ -262,7 +275,7 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeShe
 
 function progressCard() {
   const card = document.createElement("div"); card.className = "card g";
-  card.innerHTML = `<div class="think"><svg class="nz" viewBox="0 0 48 48" fill="none" stroke-linecap="round" aria-hidden="true"><path class="ink" d="M24 12v24M17 38h14" stroke-width="2"/><g class="beam"><path class="ink" d="M9 14h30" stroke-width="2"/><circle class="pan a" cx="9" cy="22" r="3.5"/><circle class="pan b" cx="39" cy="22" r="3.5"/></g><path class="read" d="M12 44h24" stroke-width="2" pathLength="1"/></svg><span class="badge" style="color:var(--blue);background:rgba(42,85,214,.1)">lex.uz o'qilmoqda · <span class="timer">0 s</span></span></div><div class="steps"></div>`;
+  card.innerHTML = `<div class="think"><svg class="nz" viewBox="0 0 64 64" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><defs><linearGradient id="nzA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fb8ff"/><stop offset="1" stop-color="#3f6fe0"/></linearGradient><linearGradient id="nzB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8ee9cd"/><stop offset="1" stop-color="#2fa883"/></linearGradient><radialGradient id="nzG"><stop offset="0" stop-color="#7ea2ff" stop-opacity=".9"/><stop offset="1" stop-color="#7ea2ff" stop-opacity="0"/></radialGradient></defs><ellipse class="glow" cx="32" cy="54" rx="20" ry="4" fill="url(#nzG)"/><path class="ink" d="M32 12v36M24 50h16" stroke-width="2.4"/><circle cx="32" cy="11" r="2.6" fill="var(--ink)"/><g class="beam"><path class="ink" d="M12 16h40" stroke-width="2.4"/><g class="panL"><path class="ink" d="M12 16 6 30M12 16l6 14" stroke-width="1.2" opacity=".7"/><path d="M4 30h16a8 5 0 0 1-16 0Z" fill="url(#nzA)"/></g><g class="panR"><path class="ink" d="M52 16l-6 14M52 16l6 14" stroke-width="1.2" opacity=".7"/><path d="M44 30h16a8 5 0 0 1-16 0Z" fill="url(#nzB)"/></g></g><path class="read" d="M20 58h24" stroke="#b9a8ff" stroke-width="2.2" pathLength="1"/></svg><span class="badge" style="color:var(--blue);background:rgba(42,85,214,.1)">lex.uz o'qilmoqda · <span class="timer">0 s</span></span></div><div class="steps"></div>`;
   list.appendChild(card);
   const t0 = Date.now(), timer = card.querySelector(".timer"), steps = card.querySelector(".steps");
   const iv = setInterval(() => { timer.textContent = Math.round((Date.now() - t0) / 1000) + " s"; }, 1000);
@@ -338,10 +351,11 @@ mic.onclick = toggleMic;
 function menu(on) { document.body.classList.toggle("menu", on); try { on ? TG.BackButton.show() : ($("#sheet").hidden && TG.BackButton.hide()); } catch (e) {} }
 $("#menu").onclick = () => { q.blur(); menu(true); haptic(); }; $("#closeMenu").onclick = $("#scrim").onclick = () => menu(false);
 const dayOf = (iso) => { const d = new Date(iso), n = new Date(), k = Math.floor((new Date(n.getFullYear(), n.getMonth(), n.getDate()) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5); return k <= 0 ? "Bugun" : k === 1 ? "Kecha" : k < 7 ? "Shu hafta" : "Oldinroq"; };
+const qisqa = (t) => { t = t.replace(/\s+/g, " ").replace(/^(O'zbekiston qonunchiligi bo'yicha:?|Assalomu alaykum[,.!]?)\s*/i, "").trim(); const w = t.split(" ").slice(0, 6).join(" "); return (w.length > 40 ? w.slice(0, 40) : w).replace(/[,.;:?!]+$/, "") + (t.length > w.length ? "…" : ""); };
 function renderHistory(items) {
   const h = $("#hist"); if (!items.length) { h.innerHTML = `<div class="none">Hali suhbatlar yo'q</div>`; return; }
   let day = "", html = "";
-  for (const s of items) { const d = dayOf(s.vaqt); if (d !== day) { day = d; html += `<div class="day">${d}</div>`; } html += `<button data-s="${s.sessiya}" aria-current="${s.sessiya === ses}">${esc(s.sarlavha)}</button>`; }
+  for (const s of items) { const d = dayOf(s.vaqt); if (d !== day) { day = d; html += `<div class="day">${d}</div>`; } html += `<button data-s="${s.sessiya}" aria-current="${s.sessiya === ses}" title="${esc(s.sarlavha)}">${esc(qisqa(s.sarlavha))}</button>`; }
   h.innerHTML = html;
   h.querySelectorAll("button").forEach((b) => b.onclick = () => { if (!busy) { menu(false); openChat(+b.dataset.s); } });
 }
