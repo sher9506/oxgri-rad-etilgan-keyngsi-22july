@@ -67,6 +67,7 @@ main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;oversc
 @keyframes spin{to{transform:rotate(360deg)}}
 .timer{font-variant-numeric:tabular-nums}
 .think{display:flex;align-items:center;gap:12px}
+.orb{width:56px;height:56px;flex:none}
 .nz{width:56px;height:56px;flex:none;overflow:visible}
 .nz .ink{stroke:var(--ink)}
 .nz .beam{transform-box:view-box;transform-origin:32px 16px;animation:weigh 2.8s cubic-bezier(.45,.05,.3,1) infinite}
@@ -197,6 +198,7 @@ textarea,textarea:focus,textarea:focus-visible{outline:none!important;box-shadow
 <div class="dim" id="dim" hidden></div>
 <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true"></div>
 
+<script src="orb.js"></script>
 <script>
 const TG = window.Telegram && Telegram.WebApp;
 const API = "https://mrxdoeeyxawcwrndyrwp.supabase.co/functions/v1/nasher2-api";
@@ -294,13 +296,14 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeShe
 
 function progressCard() {
   const card = document.createElement("div"); card.className = "card g";
-  card.innerHTML = `<div class="think"><svg class="nz" viewBox="0 0 64 64" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><defs><linearGradient id="nzA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fb8ff"/><stop offset="1" stop-color="#3f6fe0"/></linearGradient><linearGradient id="nzB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8ee9cd"/><stop offset="1" stop-color="#2fa883"/></linearGradient><radialGradient id="nzG"><stop offset="0" stop-color="#7ea2ff" stop-opacity=".9"/><stop offset="1" stop-color="#7ea2ff" stop-opacity="0"/></radialGradient></defs><ellipse class="glow" cx="32" cy="54" rx="20" ry="4" fill="url(#nzG)"/><path class="ink" d="M32 12v36M24 50h16" stroke-width="2.4"/><circle cx="32" cy="11" r="2.6" fill="var(--ink)"/><g class="beam"><path class="ink" d="M12 16h40" stroke-width="2.4"/><g class="panL"><path class="ink" d="M12 16 6 30M12 16l6 14" stroke-width="1.2" opacity=".7"/><path d="M4 30h16a8 5 0 0 1-16 0Z" fill="url(#nzA)"/></g><g class="panR"><path class="ink" d="M52 16l-6 14M52 16l6 14" stroke-width="1.2" opacity=".7"/><path d="M44 30h16a8 5 0 0 1-16 0Z" fill="url(#nzB)"/></g></g><path class="read" d="M20 58h24" stroke="#b9a8ff" stroke-width="2.2" pathLength="1"/></svg><span class="badge" style="color:var(--blue);background:rgba(42,85,214,.1)">lex.uz o'qilmoqda · <span class="timer">0 s</span></span></div><div class="steps"></div>`;
+  card.innerHTML = `<div class="think"><canvas class="orb" width="56" height="56" aria-hidden="true"></canvas><span class="badge" style="color:var(--blue);background:rgba(42,85,214,.1)">lex.uz o'qilmoqda · <span class="timer">0 s</span></span></div><div class="steps"></div>`;
   list.appendChild(card);
   const t0 = Date.now(), timer = card.querySelector(".timer"), steps = card.querySelector(".steps");
+  let orb = null; try { orb = nasherOrb(card.querySelector(".orb"), { size: 56 }); } catch (e) { console.error("animatsiya ishga tushmadi", e); }
   const iv = setInterval(() => { timer.textContent = Math.round((Date.now() - t0) / 1000) + " s"; }, 1000);
   return {
     step(t) { steps.querySelectorAll(".run").forEach((e) => { e.className = "st done"; e.querySelector("i").textContent = "✓"; }); const d = document.createElement("div"); d.className = "st run"; d.innerHTML = `<i></i><span></span>`; d.querySelector("span").textContent = t; steps.appendChild(d); scrollDown(); },
-    end() { clearInterval(iv); card.remove(); },
+    end() { clearInterval(iv); orb?.stop(); card.remove(); },
   };
 }
 const call = (body) => fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ initData, ...body }) });
