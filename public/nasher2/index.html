@@ -10,7 +10,7 @@
 <style>
 /* Tuzilma: .app (ko'rinadigan balandlikka teng) = chap panel + suhbat ustuni (sarlavha / ro'yxat / kiritish paneli).
    Kiritish paneli oqim ichida turadi, shuning uchun klaviatura ochilib-yopilganda joyidan siljimaydi. */
-:root{--bg:#f6f8fc;--ink:#0f1626;--text:#2b3550;--muted:#5b6780;--blue:#2a55d6;--good:#1f8a4c;--bad:#d1293d;--line:rgba(15,22,38,.08);--card:#fff;--soft:rgba(15,22,38,.06);--inv:#0f1626;--invt:#fff;--g1:rgba(255,255,255,.76);--g2:rgba(255,255,255,.42);--gb:rgba(255,255,255,.95);--gi:#fff;--glow1:#9fc0ff;--glow2:#a6ecdc;--glow3:#d4c4ff;--sheet1:rgba(255,255,255,.97);--sheet2:rgba(246,248,252,.95);--lawbg:rgba(255,255,255,.85);
+:root{--bg:#f6f8fc;--ink:#0f1626;--text:#2b3550;--muted:#5b6780;--blue:#2a55d6;--good:#177540;--bad:#d1293d;--line:rgba(15,22,38,.08);--card:#fff;--soft:rgba(15,22,38,.06);--inv:#0f1626;--invt:#fff;--g1:rgba(255,255,255,.76);--g2:rgba(255,255,255,.42);--gb:rgba(255,255,255,.95);--gi:#fff;--glow1:#9fc0ff;--glow2:#a6ecdc;--glow3:#d4c4ff;--sheet1:rgba(255,255,255,.97);--sheet2:rgba(246,248,252,.95);--lawbg:rgba(255,255,255,.85);
   --st:calc(var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px));
   --sb:max(env(safe-area-inset-bottom,0px),var(--tg-safe-area-inset-bottom,0px));color-scheme:light}
 :root[data-theme="dark"]{--bg:#0b101c;--ink:#f1f4fa;--text:#c5cde0;--muted:#8d98b3;--blue:#7ea2ff;--good:#5fd39a;--bad:#ff7d8c;--line:rgba(255,255,255,.09);--card:#141b2c;--soft:rgba(255,255,255,.08);--inv:#f1f4fa;--invt:#0b101c;--g1:rgba(40,52,84,.72);--g2:rgba(24,32,54,.5);--gb:rgba(255,255,255,.14);--gi:rgba(255,255,255,.18);--glow1:#23408f;--glow2:#0f5f58;--glow3:#4a2f86;--sheet1:rgba(22,29,48,.98);--sheet2:rgba(14,19,33,.97);--lawbg:rgba(255,255,255,.05);color-scheme:dark}
@@ -146,6 +146,25 @@ button:focus-visible,.cite:focus-visible{outline:3px solid var(--blue);outline-o
 textarea,textarea:focus,textarea:focus-visible{outline:none!important;box-shadow:none;-webkit-appearance:none;border:0;background:transparent}
 .bar{transition:box-shadow .2s}
 .bar:focus-within{box-shadow:inset 0 1px 0 var(--gi),0 0 0 2px var(--blue),0 14px 30px -16px rgba(20,30,70,.35)}
+
+/* Dizayn tekshiruvi tuzatmalari: bosish maydoni >=44px, kontrast, joylashuv */
+.icon,.round,.x,.chip,.copy{position:relative}
+.icon::after,.x::after,.round::after{content:"";position:absolute;inset:-4px}
+.chip::after,.copy::after{content:"";position:absolute;inset:-8px 0}
+.hist button{padding:12px 10px}
+.theme{padding:14px}
+.st.done i{color:var(--card)}
+.mic.rec{color:var(--invt)}
+[data-theme="dark"] .scrim,[data-theme="dark"] .dim{background:rgba(0,0,0,.6)}
+.foot{flex-wrap:wrap}.foot span{white-space:nowrap}
+.recinfo{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.card .chip{background:var(--soft);border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+.bar:focus-within{box-shadow:inset 0 1px 0 var(--gi),0 0 0 1.5px color-mix(in srgb,var(--blue) 55%,transparent),0 14px 30px -16px rgba(20,30,70,.35)}
+@media (pointer:coarse){:root:has(textarea:focus){--sb:0px}}
+@media (min-width:900px){header{width:calc(100% - 20px);max-width:740px;margin-inline:auto}}
+@media (max-width:899px){.side{visibility:hidden;transition:transform .28s cubic-bezier(.2,.7,.2,1),visibility 0s .28s}body.menu .side{visibility:visible;transition:transform .28s cubic-bezier(.2,.7,.2,1)}}
+.list{min-height:100%}.welcome{margin-top:auto}
+.skel{display:flex;flex-direction:column;gap:10px}.skel i{display:block;height:12px;border-radius:6px;background:var(--soft)}.skel i:nth-child(2){width:80%}.skel i:nth-child(3){width:60%}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -165,7 +184,7 @@ textarea,textarea:focus,textarea:focus-visible{outline:none!important;box-shadow
       <button class="icon" id="theme2" style="margin-left:auto" aria-label="Mavzuni almashtirish"><svg viewBox="0 0 24 24"><path id="themePath" d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg></button>
       <button class="icon" id="yangi2" aria-label="Yangi suhbat"><svg viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5Z"/></svg></button>
     </header>
-    <main id="scroll"><div class="list" id="list"></div></main>
+    <main id="scroll"><div class="list" id="list" aria-live="polite"></div></main>
     <form class="bar g" id="form">
       <textarea id="q" rows="1" placeholder="Savolingizni yozing…" aria-label="Savol" enterkeyhint="send"></textarea>
       <div class="recinfo" id="recinfo" hidden>● Yozilmoqda 0:00</div>
@@ -191,13 +210,13 @@ if (TG) { TG.ready(); TG.expand(); try { TG.setHeaderColor("#f6f8fc"); TG.setBac
 }
 const initData = TG ? TG.initData : "";
 // Mavzu: saqlangan tanlov, bo'lmasa Telegram mavzusi
+let saved = null; try { saved = localStorage.getItem("nasher2-mavzu"); } catch (e) {}
 function setTheme(t, save) {
   document.documentElement.dataset.theme = t;
   $("#themeIcon").textContent = t === "dark" ? "☀" : "☾"; $("#themePath").setAttribute("d", t === "dark" ? "M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z" : "M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"); $("#themeText").textContent = t === "dark" ? "Yorug' mavzu" : "Qorong'i mavzu";
   const c = t === "dark" ? "#0b101c" : "#f6f8fc"; try { TG.setHeaderColor(c); TG.setBackgroundColor(c); TG.setBottomBarColor?.(c); } catch (e) {}
-  if (save) try { localStorage.setItem("nasher2-mavzu", t); } catch (e) {}
+  if (save) { saved = t; try { localStorage.setItem("nasher2-mavzu", t); } catch (e) {} }
 }
-let saved = null; try { saved = localStorage.getItem("nasher2-mavzu"); } catch (e) {}
 setTheme(saved || (TG && TG.colorScheme === "dark" ? "dark" : "light"));
 TG?.onEvent?.("themeChanged", () => { if (!saved) setTheme(TG.colorScheme === "dark" ? "dark" : "light"); });
 $("#theme").onclick = $("#theme2").onclick = () => { setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark", true); haptic(); };
@@ -210,7 +229,7 @@ const vv = window.visualViewport;
 function fitHeight() { const h = vv ? vv.height : window.innerHeight; document.documentElement.style.setProperty("--vh", h + "px"); window.scrollTo(0, 0); }
 if (vv) { vv.addEventListener("resize", fitHeight); vv.addEventListener("scroll", () => window.scrollTo(0, 0)); }
 window.addEventListener("resize", fitHeight); ["viewportChanged", "safeAreaChanged", "contentSafeAreaChanged", "fullscreenChanged"].forEach((ev) => TG?.onEvent?.(ev, fitHeight)); fitHeight();
-q.addEventListener("blur", () => setTimeout(fitHeight, 60));
+q.addEventListener("blur", () => { setTimeout(fitHeight, 60); setTimeout(fitHeight, 350); });
 scroller.addEventListener("touchstart", () => { if (document.activeElement === q) q.blur(); }, { passive: true });
 
 function render(md, cites) {
@@ -244,11 +263,11 @@ function addAnswer(r) {
   if (m) { hero = m[1].trim(); md = md.slice(m[0].length); }
   const card = document.createElement("div"); card.className = "card solid";
   let head = "";
-  if (hero) { const first = hero.match(/^[^.!?]+[.!?]/); const h3 = first ? first[0] : hero; head = `<div class="hero"><span class="badge">Qisqa xulosa</span><h3>${render(h3, cites).replace(/^<p>|<\/p>$/g, "")}</h3><div class="md">${render(hero.slice(h3.length).trim(), cites)}</div></div><div style="height:6px"></div>`; }
+  if (hero) { const first = hero.match(/^(?:\[[^\]]+\]\([^)]+\)|[^.!?\[])+[.!?](?=\s|$)/); const h3 = first ? first[0] : hero; head = `<div class="hero"><span class="badge">Qisqa xulosa</span><h3>${render(h3, cites).replace(/^<p>|<\/p>$/g, "")}</h3><div class="md">${render(hero.slice(h3.length).trim(), cites)}</div></div><div style="height:6px"></div>`; }
   const body = render(md, cites);
   card.innerHTML = head + `<div class="md">${body}</div>` +
     (cites.length ? `<div class="cites">${cites.map((c, i) => `<button class="chip g" data-i="${i}"><span class="d"></span>${i + 1} · ${esc(docOf(c.url))}</button>`).join("")}</div>` : "") +
-    `<div class="foot"><span class="ok">✓ ${r.havolalar || cites.length} ta iqtibos lex.uz bilan tekshirildi</span>${r.soniya ? `<span>· ${r.soniya} s</span>` : ""}<button class="copy" type="button">Nusxalash</button></div>`;
+    `<div class="foot">${(r.havolalar || cites.length) ? `<span class="ok">✓ ${r.havolalar || cites.length} ta iqtibos tekshirildi</span>` : ""}${r.soniya ? `<span>· ${r.soniya} s</span>` : ""}<button class="copy" type="button">Nusxalash</button></div>`;
   card.querySelectorAll("[data-i]").forEach((el) => { const open = () => openSheet(cites[+el.dataset.i], +el.dataset.i, card); el.onclick = open; el.onkeydown = (e) => { if (e.key === "Enter") open(); }; });
   card.querySelector(".copy").onclick = async (e) => { const plain = r.javob.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/\*\*/g, ""); try { await navigator.clipboard.writeText(plain); e.target.textContent = "Nusxalandi ✓"; } catch (x) { e.target.textContent = "Nusxalab bo'lmadi"; } haptic(); setTimeout(() => e.target.textContent = "Nusxalash", 1800); };
   list.appendChild(card);
@@ -266,7 +285,7 @@ function openSheet(c, i, card) {
   $("#sheet").innerHTML = `<button class="grab" aria-label="Yopish"></button><div class="top"><div><div class="lbl">Iqtibos ${i + 1}</div><h3>${esc(docOf(c.url))} · ${esc(c.txt)}</h3></div><button class="x" aria-label="Yopish">✕</button></div>${ctx ? `<div class="law">${esc(ctx)}</div>` : ""}<div class="btns"><button class="btn sec" id="back">Yopish</button><button class="btn" id="go">lex.uz'da ochish ↗</button></div>`;
   $("#go").onclick = () => openLink(c.url);
   $("#sheet").querySelectorAll(".grab,.x,#back").forEach((b) => b.onclick = closeSheet);
-  $("#sheet").hidden = $("#dim").hidden = false; haptic("light");
+  $("#sheet").hidden = $("#dim").hidden = false; haptic("light"); $("#sheet").querySelector(".x")?.focus({ preventScroll: true });
   try { TG.BackButton.show(); } catch (e) {}
 }
 $("#dim").onclick = closeSheet;
@@ -285,10 +304,10 @@ function progressCard() {
   };
 }
 const call = (body) => fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ initData, ...body }) });
-function showError(t) { const d = document.createElement("div"); d.className = "card solid err"; d.textContent = t; list.appendChild(d); scrollDown(); }
+function showError(t, retry) { const d = document.createElement("div"); d.className = "card solid err"; d.textContent = t; if (retry) { const b = document.createElement("button"); b.className = "copy"; b.type = "button"; b.style.cssText = "display:block;margin:8px 0 0"; b.textContent = "Qayta yuborish"; b.onclick = () => { d.remove(); ask(retry); }; d.appendChild(b); } list.appendChild(d); scrollDown(); }
 
 async function ask(text) {
-  text = (text || "").trim(); if (!text || busy) return;
+  text = (text || "").trim(); if (!text || busy || rec) return;
   busy = true; q.value = ""; q.blur(); fitQ(); haptic("light");
   addMe(text); const pc = progressCard(); scrollDown();
   try {
@@ -304,12 +323,12 @@ async function ask(text) {
         if (!data) continue; const j = JSON.parse(data);
         if (ev === "step") pc.step(j.t);
         else if (ev === "done") { pc.end(); addAnswer(j); done = true; try { TG.HapticFeedback.notificationOccurred("success"); } catch (e) {} }
-        else if (ev === "error") { pc.end(); showError(j.t); done = true; }
+        else if (ev === "error") { pc.end(); showError(j.t, text); done = true; }
       }
     }
-    if (!done) { pc.end(); showError("Aloqa uzildi. Qayta yuboring."); }
-  } catch (e) { pc.end(); showError(e.message || "Xatolik yuz berdi"); }
-  busy = false; fitQ(); scrollDown(); loadHistory();
+    if (!done) { pc.end(); showError("Aloqa uzildi.", text); }
+  } catch (e) { pc.end(); showError(e.message || "Xatolik yuz berdi", text); }
+  busy = false; fitQ(); ([...list.querySelectorAll(".me")].pop() || list).scrollIntoView({ block: "start", behavior: "smooth" }); loadHistory();
 }
 function fitQ() { q.style.height = "auto"; q.style.height = Math.min(120, q.scrollHeight) + "px"; send.disabled = busy || q.value.trim().length < 3; mic.disabled = busy; }
 q.addEventListener("input", fitQ);
@@ -343,7 +362,7 @@ async function toggleMic() {
     q.placeholder = "Savolingizni yozing…"; fitQ();
   };
   rec.start(); mic.classList.add("rec"); q.hidden = true; info.hidden = false; haptic("medium");
-  recTimer = setInterval(() => { const s = Math.floor((Date.now() - t0) / 1000); info.textContent = `● Yozilmoqda ${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")} — to'xtatish uchun bosing`; if (s >= 120) rec.stop(); }, 500);
+  recTimer = setInterval(() => { const s = Math.floor((Date.now() - t0) / 1000); info.textContent = `● ${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")} · to'xtatish uchun bosing`; if (s >= 120) rec.stop(); }, 500);
 }
 mic.onclick = toggleMic;
 
@@ -351,7 +370,7 @@ mic.onclick = toggleMic;
 function menu(on) { document.body.classList.toggle("menu", on); try { on ? TG.BackButton.show() : ($("#sheet").hidden && TG.BackButton.hide()); } catch (e) {} }
 $("#menu").onclick = () => { q.blur(); menu(true); haptic(); }; $("#closeMenu").onclick = $("#scrim").onclick = () => menu(false);
 const dayOf = (iso) => { const d = new Date(iso), n = new Date(), k = Math.floor((new Date(n.getFullYear(), n.getMonth(), n.getDate()) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5); return k <= 0 ? "Bugun" : k === 1 ? "Kecha" : k < 7 ? "Shu hafta" : "Oldinroq"; };
-const qisqa = (t) => { t = t.replace(/\s+/g, " ").replace(/^(O'zbekiston qonunchiligi bo'yicha:?|Assalomu alaykum[,.!]?)\s*/i, "").trim(); const w = t.split(" ").slice(0, 6).join(" "); return (w.length > 40 ? w.slice(0, 40) : w).replace(/[,.;:?!]+$/, "") + (t.length > w.length ? "…" : ""); };
+const qisqa = (t) => { t = (t || "").replace(/\s+/g, " ").replace(/^(O'zbekiston qonunchiligi bo'yicha:?|Assalomu alaykum[,.!]?)\s*/i, "").trim(); const w = t.split(" ").slice(0, 6).join(" "); return (w.length > 40 ? w.slice(0, 40) : w).replace(/[,.;:?!]+$/, "") + (t.length > w.length ? "…" : ""); };
 function renderHistory(items) {
   const h = $("#hist"); if (!items.length) { h.innerHTML = `<div class="none">Hali suhbatlar yo'q</div>`; return; }
   let day = "", html = "";
@@ -360,15 +379,19 @@ function renderHistory(items) {
   h.querySelectorAll("button").forEach((b) => b.onclick = () => { if (!busy) { menu(false); openChat(+b.dataset.s); } });
 }
 async function loadHistory() { try { const r = await call({ royxat: true }); const j = await r.json(); if (r.ok) renderHistory(j.suhbatlar || []); } catch (e) {} }
+let seq = 0;
 async function openChat(n, yangi) {
-  list.innerHTML = "";
+  const my = ++seq;
+  list.innerHTML = `<div class="card solid skel"><i></i><i></i><i></i></div>`;
   try {
     const r = await call(yangi ? { yangi: true, faqatTarix: true } : { faqatTarix: true, ...(n == null ? {} : { sessiya: n }) }); const j = await r.json();
+    if (my !== seq) return;
+    list.innerHTML = "";
     if (!r.ok) { if (j.qr) lockScreen(j.xato); else showError(j.xato || "Kirish rad etildi"); q.disabled = true; mic.disabled = true; send.disabled = true; return; }
-    $("#form").hidden = false; $("#menu").hidden = false; $("#yangi2").hidden = false; q.disabled = false;
+    $("#form").hidden = false; $("#menu").hidden = false; $("#yangi2").hidden = false; q.disabled = false; fitQ();
     ses = j.sessiya; ism = j.ism || ism;
     if ((j.tarix || []).length) { for (const t of j.tarix) { addMe(t.savol); addAnswer({ javob: t.javob }); } scroller.scrollTop = scroller.scrollHeight; } else welcome();
-  } catch (e) { showError("Server bilan aloqa yo'q. Internetni tekshiring."); }
+  } catch (e) { if (my !== seq) return; list.innerHTML = ""; showError("Server bilan aloqa yo'q. Internetni tekshiring."); }
   loadHistory();
 }
 function lockScreen(t) {
