@@ -2,31 +2,47 @@
 <html lang="uz">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, interactive-widget=resizes-content">
 <title>NaSher AI</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Source+Serif+4:ital,wght@0,400;1,400&display=swap">
 <style>
-:root{--bg:#f6f8fc;--ink:#0f1626;--text:#2b3550;--muted:#5b6780;--blue:#2a55d6;--good:#1f8a4c;--bad:#d1293d;--line:rgba(15,22,38,.08);
-  --st:var(--tg-content-safe-area-inset-top,0px);--sb:max(env(safe-area-inset-bottom,0px),var(--tg-safe-area-inset-bottom,0px));color-scheme:light}
-*{box-sizing:border-box}
+/* Tuzilma: .app (ko'rinadigan balandlikka teng) = chap panel + suhbat ustuni (sarlavha / ro'yxat / kiritish paneli).
+   Kiritish paneli oqim ichida turadi, shuning uchun klaviatura ochilib-yopilganda joyidan siljimaydi. */
+:root{--bg:#f6f8fc;--ink:#0f1626;--text:#2b3550;--muted:#5b6780;--blue:#2a55d6;--good:#1f8a4c;--bad:#d1293d;--line:rgba(15,22,38,.08);--card:#fff;--soft:rgba(15,22,38,.06);--inv:#0f1626;--invt:#fff;--g1:rgba(255,255,255,.76);--g2:rgba(255,255,255,.42);--gb:rgba(255,255,255,.95);--gi:#fff;--glow1:#9fc0ff;--glow2:#a6ecdc;--glow3:#d4c4ff;--sheet1:rgba(255,255,255,.97);--sheet2:rgba(246,248,252,.95);--lawbg:rgba(255,255,255,.85);
+  --st:calc(var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px));
+  --sb:max(env(safe-area-inset-bottom,0px),var(--tg-safe-area-inset-bottom,0px));color-scheme:light}
+:root[data-theme="dark"]{--bg:#0b101c;--ink:#f1f4fa;--text:#c5cde0;--muted:#8d98b3;--blue:#7ea2ff;--good:#5fd39a;--bad:#ff7d8c;--line:rgba(255,255,255,.09);--card:#141b2c;--soft:rgba(255,255,255,.08);--inv:#f1f4fa;--invt:#0b101c;--g1:rgba(40,52,84,.72);--g2:rgba(24,32,54,.5);--gb:rgba(255,255,255,.14);--gi:rgba(255,255,255,.18);--glow1:#23408f;--glow2:#0f5f58;--glow3:#4a2f86;--sheet1:rgba(22,29,48,.98);--sheet2:rgba(14,19,33,.97);--lawbg:rgba(255,255,255,.05);color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,sans-serif;-webkit-text-size-adjust:100%}
-body::before{content:"";position:fixed;inset:-20%;z-index:0;pointer-events:none;background:radial-gradient(300px 260px at 6% 4%,#9fc0ff 0%,transparent 70%),radial-gradient(320px 300px at 96% 0%,#a6ecdc 0%,transparent 70%),radial-gradient(360px 300px at 60% 104%,#d4c4ff 0%,transparent 72%);filter:blur(18px)}
-.g{background:linear-gradient(135deg,rgba(255,255,255,.74),rgba(255,255,255,.4));border:1px solid rgba(255,255,255,.95);backdrop-filter:blur(22px) saturate(170%);-webkit-backdrop-filter:blur(22px) saturate(170%);box-shadow:inset 0 1px 0 #fff,0 14px 30px -16px rgba(40,60,120,.3)}
-@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.g{background:#fff}}
-@media (prefers-reduced-transparency:reduce){.g{background:#fff;backdrop-filter:none;-webkit-backdrop-filter:none}}
-.solid{background:#fff;border:1px solid var(--line);box-shadow:0 1px 2px rgba(15,22,38,.04),0 10px 26px -18px rgba(40,60,120,.25)}
-header{position:fixed;z-index:3;left:10px;right:10px;top:calc(var(--st) + 8px);border-radius:22px;padding:9px 10px 9px 12px;display:flex;align-items:center;gap:10px}
-.logo{width:34px;height:34px;border-radius:11px;background:var(--ink);color:#fff;display:grid;place-items:center;font:800 15px Manrope,sans-serif;flex:none}
-header b{font:800 16px Manrope,sans-serif;display:block;line-height:1.15}header small{font-size:11.5px;color:var(--muted)}
-.icon{all:unset;cursor:pointer;margin-left:auto;width:36px;height:36px;border-radius:12px;display:grid;place-items:center;color:var(--ink);background:rgba(15,22,38,.05);font-size:17px}
-main{position:relative;z-index:1;padding:calc(var(--st) + 76px) 14px calc(var(--sb) + 96px);display:flex;flex-direction:column;gap:12px;max-width:720px;margin:0 auto}
-.me{align-self:flex-end;max-width:86%;background:var(--ink);color:#fff;border-radius:20px 20px 6px 20px;padding:11px 14px;font-size:14.5px;white-space:pre-wrap;word-wrap:break-word}
-.card{border-radius:22px;padding:16px 17px}
-.badge{display:inline-block;font:700 10.5px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--good);background:rgba(31,138,76,.1);padding:5px 8px;border-radius:8px}
-.hero h3{margin:9px 0 6px;font:800 20px/1.25 Manrope,sans-serif;letter-spacing:-.01em}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,sans-serif;-webkit-text-size-adjust:100%;overscroll-behavior:none}
+body::before{content:"";position:fixed;inset:-20%;z-index:0;pointer-events:none;background:radial-gradient(300px 260px at 6% 4%,var(--glow1) 0%,transparent 70%),radial-gradient(320px 300px at 96% 0%,var(--glow2) 0%,transparent 70%),radial-gradient(360px 300px at 60% 104%,var(--glow3) 0%,transparent 72%);filter:blur(18px)}
+button{font:inherit;color:inherit}
+.g{background:linear-gradient(135deg,var(--g1),var(--g2));border:1px solid var(--gb);backdrop-filter:blur(22px) saturate(170%);-webkit-backdrop-filter:blur(22px) saturate(170%);box-shadow:inset 0 1px 0 var(--gi),0 14px 30px -16px rgba(20,30,70,.35)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.g{background:var(--card)}}
+@media (prefers-reduced-transparency:reduce){.g{background:var(--card);backdrop-filter:none;-webkit-backdrop-filter:none}}
+.solid{background:var(--card);border:1px solid var(--line);box-shadow:0 1px 2px rgba(15,22,38,.04),0 12px 30px -20px rgba(40,60,120,.28)}
+
+.app{position:fixed;z-index:1;left:0;right:0;top:0;height:var(--vh,100dvh);display:flex}
+.chat{flex:1;min-width:0;display:flex;flex-direction:column}
+header{margin:calc(var(--st) + 8px) 10px 0;border-radius:22px;padding:8px 8px 8px 8px;display:flex;align-items:center;gap:8px;flex:none}
+.logo{width:36px;height:36px;border-radius:12px;background:linear-gradient(145deg,#1b2a52,#0f1626);border:1px solid var(--gb);color:#fff;display:grid;place-items:center;flex:none}
+.logo svg{width:20px;height:20px}
+header .t{min-width:0}
+header b{font:800 16px Manrope,sans-serif;display:block;line-height:1.15}
+header small{font-size:11.5px;color:var(--muted);display:flex;align-items:center;gap:5px}
+.live{width:6px;height:6px;border-radius:50%;background:var(--good);box-shadow:0 0 0 3px rgba(31,138,76,.15)}
+.icon{all:unset;cursor:pointer;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:var(--ink);flex:none}
+.icon:active{background:var(--soft)}
+.icon svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:14px 14px 10px}
+.list{display:flex;flex-direction:column;gap:12px;max-width:740px;margin:0 auto}
+.me{align-self:flex-end;max-width:86%;background:var(--inv);color:var(--invt);border-radius:20px 20px 6px 20px;padding:11px 14px;font-size:14.5px;white-space:pre-wrap;overflow-wrap:anywhere;animation:up .28s ease both}
+@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.card{border-radius:22px;padding:16px 17px;animation:up .32s ease both}
+.badge{display:inline-flex;align-items:center;gap:5px;font:700 10.5px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--good);background:rgba(31,138,76,.1);padding:5px 8px;border-radius:8px}
+.hero h3{margin:9px 0 6px;font:800 20px/1.25 Manrope,sans-serif;letter-spacing:-.01em;text-wrap:balance}
 .md{font-size:14.5px;color:var(--text);overflow-wrap:anywhere}
 .md p{margin:0 0 10px}.md p:last-child{margin-bottom:0}
 .md h4{margin:16px 0 8px;font:700 11px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
@@ -37,43 +53,119 @@ main{position:relative;z-index:1;padding:calc(var(--st) + 76px) 14px calc(var(--
 .cites{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
 .chip{all:unset;cursor:pointer;font:600 12px Inter,sans-serif;padding:7px 11px;border-radius:999px;color:var(--ink);display:inline-flex;align-items:center;gap:6px}
 .chip .d{width:7px;height:7px;border-radius:50%;background:var(--good)}
-.meta{margin-top:10px;font-size:12px;color:var(--muted)}
+.foot{margin-top:12px;padding-top:10px;border-top:1px solid var(--line);display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.foot .ok{color:var(--good);font-weight:600}
+.copy{all:unset;cursor:pointer;margin-left:auto;font:600 12px Inter,sans-serif;color:var(--blue);padding:4px 8px;border-radius:8px}
 .sugg{display:flex;flex-direction:column;gap:8px}
-.sugg button{all:unset;cursor:pointer;border-radius:16px;padding:10px 13px;font-size:13.5px;color:var(--ink)}
+.sugg button{all:unset;cursor:pointer;border-radius:16px;padding:10px 13px;font-size:13.5px;color:var(--ink);display:flex;gap:8px;align-items:center}
+.sugg button::after{content:"→";margin-left:auto;color:var(--blue);font-weight:700}
 .steps{display:flex;flex-direction:column;gap:9px;margin-top:12px}
 .st{display:flex;align-items:center;gap:10px;font-size:13.5px;color:var(--text)}
 .st i{width:20px;height:20px;border-radius:50%;flex:none;display:grid;place-items:center;font:700 11px Inter,sans-serif;font-style:normal}
 .st.done i{background:var(--good);color:#fff}
 .st.run{color:var(--ink);font-weight:600}.st.run i{border:2px solid var(--blue);border-top-color:transparent;animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){.st.run i{animation:none}}
 .timer{font-variant-numeric:tabular-nums}
-.empty{text-align:center;padding:40px 10px 10px}
-.empty h2{font:800 26px Manrope,sans-serif;margin:14px 0 6px}
-.empty p{color:var(--muted);margin:0 0 18px}
-.bar{position:fixed;z-index:3;left:10px;right:10px;bottom:calc(var(--sb) + 12px);border-radius:26px;padding:6px 6px 6px 16px;display:flex;align-items:flex-end;gap:8px;max-width:720px;margin:0 auto}
-textarea{all:unset;flex:1;min-height:24px;max-height:120px;padding:8px 0;font-size:15px;color:var(--ink);overflow-y:auto;white-space:pre-wrap}
+.think{display:flex;align-items:center;gap:12px}
+.nz{width:44px;height:44px;flex:none;--a:#6ea8ff;--b:#5fd4b0;--r:#b9a8ff}
+.nz .ink{stroke:var(--ink)}.nz .pan{stroke:none}.nz .pan.a{fill:var(--a)}.nz .pan.b{fill:var(--b)}.nz .read{stroke:var(--r)}
+.nz .beam{transform-box:view-box;transform-origin:24px 14px;animation:weigh 2.4s ease-in-out infinite}
+@keyframes weigh{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+.nz .read{stroke-dasharray:1;stroke-dashoffset:1;animation:rd 2.4s cubic-bezier(.65,0,.35,1) infinite}
+@keyframes rd{60%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
+.st.run span{background:linear-gradient(90deg,var(--muted) 40%,var(--ink) 50%,var(--muted) 60%) 0 0/200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shim 2s linear infinite}
+@keyframes shim{to{background-position:-200% 0}}
+.chip:active,.sugg button:active,.grid button:active{transform:scale(.97)}
+.chip,.sugg button,.grid button{transition:transform .12s}
+@media (prefers-reduced-motion:reduce){.nz .beam,.nz .read{animation:none!important}.st.run span{animation:none!important;color:var(--ink);background:none}}
+.welcome{padding:26px 4px 6px;text-align:left}
+.welcome h2{font:800 28px/1.15 Manrope,sans-serif;letter-spacing:-.02em;margin:0 0 6px;text-wrap:balance}
+.welcome p{color:var(--muted);margin:0 0 18px;font-size:15px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid button{all:unset;cursor:pointer;border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:8px;min-height:104px}
+.grid .tag{font:700 10.5px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.grid span{font-size:13.5px;line-height:1.4;color:var(--ink)}
+.bar{flex:none;margin:0 10px calc(var(--sb) + 10px);border-radius:26px;padding:6px;display:flex;align-items:flex-end;gap:6px;max-width:740px;align-self:center;width:calc(100% - 20px)}
+textarea{all:unset;flex:1;min-width:0;min-height:24px;max-height:120px;padding:9px 0 9px 12px;font-size:16px;color:var(--ink);overflow-y:auto;white-space:pre-wrap;overflow-wrap:anywhere}
 textarea::placeholder{color:var(--muted)}
-.send{all:unset;cursor:pointer;width:40px;height:40px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:18px;flex:none}
-.send:disabled{opacity:.35;cursor:default}
+.round{all:unset;cursor:pointer;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;flex:none}
+.round svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mic{color:var(--ink);background:var(--soft)}
+.mic.rec{background:var(--bad);color:#fff;animation:pulse 1.2s ease infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(209,41,61,.45)}50%{box-shadow:0 0 0 10px rgba(209,41,61,0)}}
+.send{background:var(--inv);color:var(--invt)}
+.send:disabled,.mic:disabled{opacity:.35;cursor:default}
+.recinfo{flex:1;padding:10px 0 10px 12px;font-size:15px;color:var(--bad);font-weight:600;font-variant-numeric:tabular-nums}
 .err{color:var(--bad);font-size:14px}
-.dim{position:fixed;inset:0;z-index:5;background:rgba(15,22,38,.28)}
-.sheet{position:fixed;z-index:6;left:0;right:0;bottom:0;border-radius:28px 28px 0 0;padding:10px 20px calc(var(--sb) + 22px);max-height:78vh;overflow:auto;background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(246,248,252,.92));max-width:720px;margin:0 auto}
-.grab{width:40px;height:5px;border-radius:3px;background:rgba(15,22,38,.18);margin:0 auto 14px}
+.lock{margin-top:12vh;border-radius:26px;padding:30px 24px;text-align:center}
+.lock .lk{width:72px;height:72px;border-radius:22px;margin:0 auto 16px;background:var(--inv);color:var(--invt);display:grid;place-items:center}
+.lock .lk svg{width:38px;height:38px}
+.lock h2{font:800 24px Manrope,sans-serif;margin:0 0 8px}
+.lock p{margin:0 0 10px;color:var(--text);font-size:15px}
+.lock .sm{color:var(--muted);font-size:13.5px;margin-bottom:18px}
+.lock .btn{display:block;width:100%;box-sizing:border-box}
+
+/* Chap panel: suhbatlar tarixi */
+.side{width:300px;flex:none;display:flex;flex-direction:column;padding:calc(var(--st) + 10px) 10px calc(var(--sb) + 10px);gap:10px;border-radius:0 26px 26px 0}
+.side h5{margin:0;font:800 15px Manrope,sans-serif;padding:6px 8px;display:flex;align-items:center}
+.new{all:unset;cursor:pointer;border-radius:14px;padding:12px 14px;background:var(--inv);color:var(--invt);font:700 14px Manrope,sans-serif;display:flex;align-items:center;gap:8px}
+.hist{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:2px}
+.hist .day{font:700 10.5px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding:12px 10px 4px}
+.hist button{all:unset;cursor:pointer;border-radius:12px;padding:10px 10px;font-size:13.5px;line-height:1.35;color:var(--text);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hist button[aria-current="true"]{background:rgba(42,85,214,.1);color:var(--ink);font-weight:600}
+.hist .none{padding:10px;color:var(--muted);font-size:13.5px}
+.theme{all:unset;cursor:pointer;border-radius:14px;padding:11px 14px;background:var(--soft);font:600 13.5px Inter,sans-serif;color:var(--ink);display:flex;align-items:center;gap:10px}
+.scrim{position:fixed;inset:0;z-index:4;background:rgba(15,22,38,.3);opacity:0;pointer-events:none;transition:opacity .25s}
+@media (max-width:899px){
+  .side{position:fixed;z-index:5;left:0;top:0;background:linear-gradient(180deg,var(--sheet1),var(--sheet2));height:var(--vh,100dvh);width:min(84vw,320px);transform:translateX(-104%);transition:transform .28s cubic-bezier(.2,.7,.2,1)}
+  body.menu .side{transform:none}
+  body.menu .scrim{opacity:1;pointer-events:auto}
+}
+@media (min-width:900px){#menu,#closeMenu{display:none}}
+
+/* Modda oynasi */
+.dim{position:fixed;inset:0;z-index:6;background:rgba(15,22,38,.32)}
+.sheet{position:fixed;z-index:7;left:0;right:0;bottom:0;border-radius:28px 28px 0 0;padding:8px 20px calc(var(--sb) + 18px);max-height:min(80%,620px);overflow:auto;background:linear-gradient(180deg,var(--sheet1),var(--sheet2));max-width:740px;margin:0 auto;animation:sheet .3s cubic-bezier(.2,.7,.2,1) both}
+@keyframes sheet{from{transform:translateY(100%)}to{transform:none}}
+.grab{all:unset;cursor:pointer;display:block;width:100%;padding:6px 0 12px}
+.grab::before{content:"";display:block;width:40px;height:5px;border-radius:3px;background:var(--muted);opacity:.45;margin:0 auto}
+.sheet .top{display:flex;align-items:flex-start;gap:10px}
 .sheet .lbl{font:700 11px Inter,sans-serif;letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
-.sheet h3{margin:6px 0 12px;font:800 19px/1.3 Manrope,sans-serif}
-.law{font:400 15.5px/1.6 "Source Serif 4",Georgia,serif;color:var(--ink);background:rgba(255,255,255,.8);border-radius:16px;padding:14px;border:1px solid var(--line)}
-.btn{all:unset;cursor:pointer;display:block;text-align:center;font:700 15px Manrope,sans-serif;padding:14px;border-radius:16px;background:var(--ink);color:#fff;margin-top:14px;width:100%;box-sizing:border-box}
-button:focus-visible,.cite:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.sheet h3{margin:4px 0 12px;font:800 19px/1.3 Manrope,sans-serif}
+.x{all:unset;cursor:pointer;margin-left:auto;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--soft);font-size:17px;flex:none}
+.law{font:400 15.5px/1.6 "Source Serif 4",Georgia,serif;color:var(--ink);background:var(--lawbg);border-radius:16px;padding:14px;border:1px solid var(--line)}
+.btns{display:flex;gap:10px;margin-top:14px}
+.btn{all:unset;cursor:pointer;flex:1;text-align:center;font:700 15px Manrope,sans-serif;padding:14px;border-radius:16px;background:var(--inv);color:var(--invt)}
+.btn.sec{background:var(--soft);color:var(--ink);flex:none;padding:14px 18px}
+button:focus-visible,.cite:focus-visible,textarea:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<header class="g"><div class="logo">N</div><div><b>NaSher AI</b><small>lex.uz bugungi tahriri bo'yicha</small></div><button class="icon" id="yangi" title="Yangi suhbat" aria-label="Yangi suhbat">↺</button></header>
-<main id="list">
-  <div class="empty" id="empty"><div class="logo" style="margin:0 auto;width:52px;height:52px;border-radius:16px;font-size:22px">N</div><h2>Savolingizni yozing</h2><p>Javob lex.uz'dagi amaldagi qonun matnini o'qib tayyorlanadi. Har bir modda havola bilan.</p>
-    <div class="sugg"><button class="g">Ekstremistik videoni telefonda saqlash uchun qanday javobgarlik bor?</button><button class="g">Yengil tan jarohati takrorlansa, qaysi modda qo'llanadi?</button></div></div>
-</main>
-<form class="bar g" id="form"><textarea id="q" rows="1" placeholder="Savolingizni yozing…" aria-label="Savol"></textarea><button class="send" id="send" aria-label="Yuborish" disabled>↑</button></form>
+<div class="app">
+  <aside class="side g" id="side" aria-label="Suhbatlar">
+    <h5>Suhbatlar<button class="icon" id="closeMenu" style="margin-left:auto" aria-label="Yopish"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></h5>
+    <button class="new" id="yangi"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Yangi suhbat</button>
+    <div class="hist" id="hist"><div class="none">Hali suhbatlar yo'q</div></div>
+    <button class="theme" id="theme" type="button"><span id="themeIcon">☾</span><span id="themeText">Qorong'i mavzu</span></button>
+  </aside>
+  <div class="chat">
+    <header class="g">
+      <button class="icon" id="menu" aria-label="Suhbatlar tarixi"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+      <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M7 20h10M5 8h14M5 8l-2.5 6a3 3 0 0 0 5 0L5 8Zm14 0-2.5 6a3 3 0 0 0 5 0L19 8Z"/></svg></div>
+      <div class="t"><b>NaSher AI</b><small><span class="live"></span>lex.uz bugungi tahriri bo'yicha</small></div>
+      <button class="icon" id="yangi2" style="margin-left:auto" aria-label="Yangi suhbat"><svg viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5Z"/></svg></button>
+    </header>
+    <main id="scroll"><div class="list" id="list"></div></main>
+    <form class="bar g" id="form">
+      <textarea id="q" rows="1" placeholder="Savolingizni yozing…" aria-label="Savol" enterkeyhint="send"></textarea>
+      <div class="recinfo" id="recinfo" hidden>● Yozilmoqda 0:00</div>
+      <button type="button" class="round mic" id="mic" aria-label="Ovozli savol"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+      <button class="round send" id="send" aria-label="Yuborish" disabled><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+    </form>
+  </div>
+</div>
+<div class="scrim" id="scrim"></div>
 <div class="dim" id="dim" hidden></div>
 <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true"></div>
 
@@ -81,15 +173,33 @@ button:focus-visible,.cite:focus-visible{outline:3px solid var(--blue);outline-o
 const TG = window.Telegram && Telegram.WebApp;
 const API = "https://mrxdoeeyxawcwrndyrwp.supabase.co/functions/v1/nasher2-api";
 const DOCS = {"-111453":"Jinoyat kodeksi","-111460":"Jinoyat-protsessual kodeksi","-97664":"Ma'muriy javobgarlik kodeksi","-111189":"Fuqarolik kodeksi (1-qism)","-180552":"Fuqarolik kodeksi (2-qism)","-3517337":"Fuqarolik protsessual kodeksi","-104720":"Oila kodeksi","-6257288":"Mehnat kodeksi","-6445145":"Konstitutsiya","-4674902":"Soliq kodeksi","-1592419":"Oliy sud Plenumi №6 (2007)","-1452654":"Oliy sud Plenumi №9 (2002)","-7469894":"Oliy sud Plenumi №6 (1999)"};
-const $ = (s) => document.querySelector(s), list = $("#list"), q = $("#q"), send = $("#send");
-let busy = false;
-if (TG) { TG.ready(); TG.expand(); try { TG.setHeaderColor("#f6f8fc"); TG.setBackgroundColor("#f6f8fc"); TG.setBottomBarColor?.("#f6f8fc"); } catch (e) {} }
+const STARTERS = [["Jinoyat", "Ekstremistik videoni telefonda saqlash uchun qanday javobgarlik bor?"], ["Ma'muriy", "Yengil tan jarohati takrorlansa, qaysi modda qo'llanadi?"], ["Mehnat", "Ishxonadagi shahvoniy shilqimlik uchun qanday javobgarlik bor?"], ["Fuqarolik", "Og'zaki kelishuv bilan ish bajardim, haq to'lanmadi. Nima qilaman?"]];
+const $ = (s) => document.querySelector(s), list = $("#list"), scroller = $("#scroll"), q = $("#q"), send = $("#send"), mic = $("#mic");
+let busy = false, ses = null, ism = "";
+if (TG) { TG.ready(); TG.expand(); try { TG.setHeaderColor("#f6f8fc"); TG.setBackgroundColor("#f6f8fc"); TG.setBottomBarColor?.("#f6f8fc"); TG.disableVerticalSwipes?.(); } catch (e) {} }
 const initData = TG ? TG.initData : "";
-const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+// Mavzu: saqlangan tanlov, bo'lmasa Telegram mavzusi
+function setTheme(t, save) {
+  document.documentElement.dataset.theme = t;
+  $("#themeIcon").textContent = t === "dark" ? "☀" : "☾"; $("#themeText").textContent = t === "dark" ? "Yorug' mavzu" : "Qorong'i mavzu";
+  const c = t === "dark" ? "#0b101c" : "#f6f8fc"; try { TG.setHeaderColor(c); TG.setBackgroundColor(c); TG.setBottomBarColor?.(c); } catch (e) {}
+  if (save) try { localStorage.setItem("nasher2-mavzu", t); } catch (e) {}
+}
+let saved = null; try { saved = localStorage.getItem("nasher2-mavzu"); } catch (e) {}
+setTheme(saved || (TG && TG.colorScheme === "dark" ? "dark" : "light"));
+$("#theme").onclick = () => { setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark", true); haptic(); };
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const haptic = (t) => { try { TG.HapticFeedback.impactOccurred(t || "light"); } catch (e) {} };
 const openLink = (u) => { if (TG) TG.openLink(u); else window.open(u, "_blank", "noopener"); };
 
-// Javob matni (markdown) -> HTML; havolalar raqamlangan iqtibosga aylanadi
+// Ko'rinadigan balandlik: klaviatura ochilsa qisqaradi, yopilsa joyiga qaytadi
+const vv = window.visualViewport;
+function fitHeight() { const h = vv ? vv.height : window.innerHeight; document.documentElement.style.setProperty("--vh", h + "px"); window.scrollTo(0, 0); }
+if (vv) { vv.addEventListener("resize", fitHeight); vv.addEventListener("scroll", () => window.scrollTo(0, 0)); }
+window.addEventListener("resize", fitHeight); TG?.onEvent?.("viewportChanged", fitHeight); fitHeight();
+q.addEventListener("blur", () => setTimeout(fitHeight, 60));
+scroller.addEventListener("touchstart", () => { if (document.activeElement === q) q.blur(); }, { passive: true });
+
 function render(md, cites) {
   const inline = (t) => esc(t)
     .replace(/\[([^\]]+)\]\((https:\/\/lex\.uz\/[^)\s]+)\)/g, (_, txt, url) => { url = url.replace(/&amp;/g, "&"); let n = cites.findIndex((c) => c.url === url); if (n < 0) { cites.push({ url, txt }); n = cites.length - 1; } return `<a class="cite" tabindex="0" data-i="${n}">${txt}<sup>${n + 1}</sup></a>`; })
@@ -107,12 +217,16 @@ function render(md, cites) {
   if (lst) out.push(`</${lst.tag}>`);
   return out.join("");
 }
-function docOf(url) { const m = url.match(/docs\/(-?\d+)/); return m ? (DOCS[m[1]] || "lex.uz hujjati") : "lex.uz"; }
+const docOf = (url) => { const m = url.match(/docs\/(-?\d+)/); return m ? (DOCS[m[1]] || "lex.uz hujjati") : "lex.uz"; };
+const scrollDown = () => scroller.scrollTo({ top: scroller.scrollHeight, behavior: "smooth" });
 
-function addMe(text) { $("#empty")?.remove(); const d = document.createElement("div"); d.className = "me"; d.textContent = text; list.appendChild(d); }
+function welcome() {
+  list.innerHTML = `<div class="welcome"><h2>${ism ? "Assalomu alaykum, " + esc(ism) + "!" : "Assalomu alaykum!"}</h2><p>Savolingizni yozing yoki ovozli ayting. Javob lex.uz'dagi amaldagi qonun matnini o'qib tayyorlanadi.</p><div class="grid">${STARTERS.map(([t, s]) => `<button class="g"><div class="tag">${t}</div><span>${esc(s)}</span></button>`).join("")}</div></div>`;
+  list.querySelectorAll(".grid button").forEach((b) => b.onclick = () => ask(b.querySelector("span").textContent));
+}
+function addMe(text) { list.querySelector(".welcome")?.remove(); const d = document.createElement("div"); d.className = "me"; d.textContent = text; list.appendChild(d); }
 function addAnswer(r) {
-  const cites = [];
-  let md = r.javob, hero = "";
+  const cites = []; let md = r.javob, hero = "";
   const m = md.match(/^\s*\*\*Qisqa xulosa\*\*\s*\n+([\s\S]*?)(?=\n\s*\n|$)/);
   if (m) { hero = m[1].trim(); md = md.slice(m[0].length); }
   const card = document.createElement("div"); card.className = "card solid";
@@ -121,8 +235,9 @@ function addAnswer(r) {
   const body = render(md, cites);
   card.innerHTML = head + `<div class="md">${body}</div>` +
     (cites.length ? `<div class="cites">${cites.map((c, i) => `<button class="chip g" data-i="${i}"><span class="d"></span>${i + 1} · ${esc(docOf(c.url))}</button>`).join("")}</div>` : "") +
-    `<div class="meta">✓ ${r.havolalar || cites.length} ta iqtibos lex.uz bilan tekshirildi${r.soniya ? " · " + r.soniya + " s" : ""}</div>`;
+    `<div class="foot"><span class="ok">✓ ${r.havolalar || cites.length} ta iqtibos lex.uz bilan tekshirildi</span>${r.soniya ? `<span>· ${r.soniya} s</span>` : ""}<button class="copy" type="button">Nusxalash</button></div>`;
   card.querySelectorAll("[data-i]").forEach((el) => { const open = () => openSheet(cites[+el.dataset.i], +el.dataset.i, card); el.onclick = open; el.onkeydown = (e) => { if (e.key === "Enter") open(); }; });
+  card.querySelector(".copy").onclick = async (e) => { const plain = r.javob.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/\*\*/g, ""); try { await navigator.clipboard.writeText(plain); e.target.textContent = "Nusxalandi ✓"; } catch (x) { e.target.textContent = "Nusxalab bo'lmadi"; } haptic(); setTimeout(() => e.target.textContent = "Nusxalash", 1800); };
   list.appendChild(card);
   if (r.keyingi && r.keyingi.length) {
     const s = document.createElement("div"); s.className = "sugg";
@@ -130,18 +245,24 @@ function addAnswer(r) {
     list.appendChild(s);
   }
 }
+
+// Modda oynasi: ✕, «Yopish», tashqarisini bosish, Esc va Telegram «Orqaga» tugmasi bilan yopiladi
+function closeSheet() { $("#sheet").hidden = $("#dim").hidden = true; try { TG.BackButton.hide(); } catch (e) {} }
 function openSheet(c, i, card) {
-  // iqtibos atrofidagi gap: javobda shu havola turgan paragraf
   let ctx = ""; card.querySelectorAll(`.cite[data-i="${i}"]`).forEach((a) => { if (!ctx) ctx = a.closest("p,li")?.textContent || ""; });
-  $("#sheet").innerHTML = `<div class="grab"></div><div class="lbl">Iqtibos ${i + 1}</div><h3>${esc(docOf(c.url))} · ${esc(c.txt)}</h3>${ctx ? `<div class="law">${esc(ctx)}</div>` : ""}<button class="btn" id="go">lex.uz'da ochish ↗</button>`;
+  $("#sheet").innerHTML = `<button class="grab" aria-label="Yopish"></button><div class="top"><div><div class="lbl">Iqtibos ${i + 1}</div><h3>${esc(docOf(c.url))} · ${esc(c.txt)}</h3></div><button class="x" aria-label="Yopish">✕</button></div>${ctx ? `<div class="law">${esc(ctx)}</div>` : ""}<div class="btns"><button class="btn sec" id="back">Yopish</button><button class="btn" id="go">lex.uz'da ochish ↗</button></div>`;
   $("#go").onclick = () => openLink(c.url);
+  $("#sheet").querySelectorAll(".grab,.x,#back").forEach((b) => b.onclick = closeSheet);
   $("#sheet").hidden = $("#dim").hidden = false; haptic("light");
+  try { TG.BackButton.show(); } catch (e) {}
 }
-$("#dim").onclick = () => { $("#sheet").hidden = $("#dim").hidden = true; };
+$("#dim").onclick = closeSheet;
+try { TG.BackButton.onClick(() => { if (!$("#sheet").hidden) closeSheet(); else if (document.body.classList.contains("menu")) menu(false); }); } catch (e) {}
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeSheet(); menu(false); } });
 
 function progressCard() {
   const card = document.createElement("div"); card.className = "card g";
-  card.innerHTML = `<span class="badge" style="color:var(--blue);background:rgba(42,85,214,.1)">lex.uz o'qilmoqda · <span class="timer">0 s</span></span><div class="steps"></div>`;
+  card.innerHTML = `<div class="think"><svg class="nz" viewBox="0 0 48 48" fill="none" stroke-linecap="round" aria-hidden="true"><path class="ink" d="M24 12v24M17 38h14" stroke-width="2"/><g class="beam"><path class="ink" d="M9 14h30" stroke-width="2"/><circle class="pan a" cx="9" cy="22" r="3.5"/><circle class="pan b" cx="39" cy="22" r="3.5"/></g><path class="read" d="M12 44h24" stroke-width="2" pathLength="1"/></svg><span class="badge" style="color:var(--blue);background:rgba(42,85,214,.1)">lex.uz o'qilmoqda · <span class="timer">0 s</span></span></div><div class="steps"></div>`;
   list.appendChild(card);
   const t0 = Date.now(), timer = card.querySelector(".timer"), steps = card.querySelector(".steps");
   const iv = setInterval(() => { timer.textContent = Math.round((Date.now() - t0) / 1000) + " s"; }, 1000);
@@ -150,19 +271,15 @@ function progressCard() {
     end() { clearInterval(iv); card.remove(); },
   };
 }
-const scrollDown = () => window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
-
-async function call(body) {
-  return fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ initData, ...body }) });
-}
+const call = (body) => fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ initData, ...body }) });
 function showError(t) { const d = document.createElement("div"); d.className = "card solid err"; d.textContent = t; list.appendChild(d); scrollDown(); }
 
 async function ask(text) {
   text = (text || "").trim(); if (!text || busy) return;
-  busy = true; send.disabled = true; q.value = ""; fitQ(); haptic("light");
+  busy = true; q.value = ""; q.blur(); fitQ(); haptic("light");
   addMe(text); const pc = progressCard(); scrollDown();
   try {
-    const res = await call({ q: text });
+    const res = await call({ q: text, sessiya: ses });
     if (!res.ok || !res.body) { const j = await res.json().catch(() => ({})); throw new Error(j.xato || "Server javob bermadi"); }
     const reader = res.body.getReader(), dec = new TextDecoder(); let buf = "", done = false;
     while (!done) {
@@ -179,25 +296,77 @@ async function ask(text) {
     }
     if (!done) { pc.end(); showError("Aloqa uzildi. Qayta yuboring."); }
   } catch (e) { pc.end(); showError(e.message || "Xatolik yuz berdi"); }
-  busy = false; fitQ(); scrollDown();
+  busy = false; fitQ(); scrollDown(); loadHistory();
 }
-function fitQ() { q.style.height = "auto"; q.style.height = Math.min(120, q.scrollHeight) + "px"; send.disabled = busy || q.value.trim().length < 3; }
+function fitQ() { q.style.height = "auto"; q.style.height = Math.min(120, q.scrollHeight) + "px"; send.disabled = busy || q.value.trim().length < 3; mic.disabled = busy; }
 q.addEventListener("input", fitQ);
 q.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !("ontouchstart" in window)) { e.preventDefault(); ask(q.value); } });
 $("#form").onsubmit = (e) => { e.preventDefault(); ask(q.value); };
-document.querySelectorAll("#empty .sugg button").forEach((b) => b.onclick = () => ask(b.textContent));
-$("#yangi").onclick = async () => { if (busy) return; haptic("medium"); await call({ yangi: true, faqatTarix: true }).catch(() => {}); location.reload(); };
 
-// Ochilganda: joriy suhbat tarixini ko'rsatish
-(async () => {
-  if (!initData) { showError("Bu sahifa Telegram ichida, @Nasherai_bot orqali ochiladi."); send.disabled = true; q.disabled = true; return; }
+// Ovozli savol: yozib olinadi, serverda matnga aylanadi va matn maydoniga tushadi
+let rec = null, recTimer = null;
+const b64 = (blob) => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.onerror = no; r.readAsDataURL(blob); });
+async function toggleMic() {
+  if (rec) { rec.stop(); return; }
+  if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) { showError("Bu qurilmada Mini App ichida ovoz yozib bo'lmaydi. Ovozli savolni bot chatiga yuboring."); return; }
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+  catch (e) { showError("Mikrofonga ruxsat berilmadi. Telegram sozlamalarida mikrofonni yoqing yoki savolni yozing."); return; }
+  const mime = ["audio/mp4", "audio/ogg;codecs=opus", "audio/webm;codecs=opus", "audio/webm"].find((m) => MediaRecorder.isTypeSupported(m)) || "";
+  const chunks = []; rec = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
+  const t0 = Date.now(), info = $("#recinfo");
+  rec.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
+  rec.onstop = async () => {
+    clearInterval(recTimer); stream.getTracks().forEach((t) => t.stop());
+    const type = rec.mimeType || mime || "audio/webm"; rec = null;
+    mic.classList.remove("rec"); info.hidden = true; q.hidden = false;
+    if (Date.now() - t0 < 800) return;
+    q.placeholder = "Ovoz matnga aylantirilmoqda…"; mic.disabled = true;
+    try {
+      const r = await call({ audio: await b64(new Blob(chunks, { type })), mime: type }); const j = await r.json();
+      if (!r.ok || !j.matn) throw new Error(j.xato || "Ovozni tanib bo'lmadi");
+      q.value = j.matn; fitQ(); haptic("light");
+    } catch (e) { showError(e.message); }
+    q.placeholder = "Savolingizni yozing…"; fitQ();
+  };
+  rec.start(); mic.classList.add("rec"); q.hidden = true; info.hidden = false; haptic("medium");
+  recTimer = setInterval(() => { const s = Math.floor((Date.now() - t0) / 1000); info.textContent = `● Yozilmoqda ${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")} — to'xtatish uchun bosing`; if (s >= 120) rec.stop(); }, 500);
+}
+mic.onclick = toggleMic;
+
+// Chap panel: suhbatlar tarixi
+function menu(on) { document.body.classList.toggle("menu", on); try { on ? TG.BackButton.show() : ($("#sheet").hidden && TG.BackButton.hide()); } catch (e) {} }
+$("#menu").onclick = () => { q.blur(); menu(true); haptic(); }; $("#closeMenu").onclick = $("#scrim").onclick = () => menu(false);
+const dayOf = (iso) => { const d = new Date(iso), n = new Date(), k = Math.floor((new Date(n.getFullYear(), n.getMonth(), n.getDate()) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5); return k <= 0 ? "Bugun" : k === 1 ? "Kecha" : k < 7 ? "Shu hafta" : "Oldinroq"; };
+function renderHistory(items) {
+  const h = $("#hist"); if (!items.length) { h.innerHTML = `<div class="none">Hali suhbatlar yo'q</div>`; return; }
+  let day = "", html = "";
+  for (const s of items) { const d = dayOf(s.vaqt); if (d !== day) { day = d; html += `<div class="day">${d}</div>`; } html += `<button data-s="${s.sessiya}" aria-current="${s.sessiya === ses}">${esc(s.sarlavha)}</button>`; }
+  h.innerHTML = html;
+  h.querySelectorAll("button").forEach((b) => b.onclick = () => { if (!busy) { menu(false); openChat(+b.dataset.s); } });
+}
+async function loadHistory() { try { const r = await call({ royxat: true }); const j = await r.json(); if (r.ok) renderHistory(j.suhbatlar || []); } catch (e) {} }
+async function openChat(n, yangi) {
+  list.innerHTML = "";
   try {
-    const r = await call({ faqatTarix: true }); const j = await r.json();
-    if (!r.ok) { showError(j.xato || "Kirish rad etildi"); q.disabled = true; return; }
-    for (const t of j.tarix || []) { addMe(t.savol); addAnswer({ javob: t.javob }); }
-    if ((j.tarix || []).length) scrollDown();
+    const r = await call(yangi ? { yangi: true, faqatTarix: true } : { faqatTarix: true, ...(n == null ? {} : { sessiya: n }) }); const j = await r.json();
+    if (!r.ok) { if (j.qr) lockScreen(j.xato); else showError(j.xato || "Kirish rad etildi"); q.disabled = true; mic.disabled = true; send.disabled = true; return; }
+    $("#form").hidden = false; $("#menu").hidden = false; $("#yangi2").hidden = false; q.disabled = false;
+    ses = j.sessiya; ism = j.ism || ism;
+    if ((j.tarix || []).length) { for (const t of j.tarix) { addMe(t.savol); addAnswer({ javob: t.javob }); } scroller.scrollTop = scroller.scrollHeight; } else welcome();
   } catch (e) { showError("Server bilan aloqa yo'q. Internetni tekshiring."); }
-})();
+  loadHistory();
+}
+function lockScreen(t) {
+  list.innerHTML = `<div class="lock g"><div class="lk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2M14 18v2M18 18h2v2h-2z"/></svg></div><h2>QR kodni skanerlang</h2><p>${esc(t)}</p><p class="sm">Skanerlagach, botda «Start» bosing va shu ilovani qayta oching.</p><button class="btn" id="again">Qayta tekshirish</button></div>`;
+  $("#again").onclick = () => openChat(null);
+  $("#form").hidden = true; $("#menu").hidden = true; $("#yangi2").hidden = true;
+}
+const newChat = () => { if (busy) return; haptic("medium"); menu(false); openChat(null, true); };
+$("#yangi").onclick = $("#yangi2").onclick = newChat;
+
+if (!initData) { welcome(); showError("Bu sahifa Telegram ichida, @Nasherai_bot orqali ochiladi."); send.disabled = true; q.disabled = true; mic.disabled = true; }
+else openChat(null);
 </script>
 </body>
 </html>
