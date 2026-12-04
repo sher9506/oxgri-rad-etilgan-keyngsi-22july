@@ -159,6 +159,13 @@ textarea,textarea:focus,textarea:focus-visible{outline:none!important;box-shadow
 .mic.rec{color:var(--invt)}
 [data-theme="dark"] .scrim,[data-theme="dark"] .dim{background:rgba(0,0,0,.6)}
 .foot{flex-wrap:wrap}.foot span{white-space:nowrap}
+.fbs{margin-left:auto;display:flex;gap:2px}.fbs+.copy{margin-left:0}
+.fb{all:unset;cursor:pointer;display:grid;place-items:center;width:32px;height:32px;border-radius:9px;color:var(--muted)}
+.fb svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.fb.on{color:var(--blue);background:color-mix(in srgb,var(--blue) 12%,transparent)}.fb.on svg{fill:currentColor;fill-opacity:.2}
+.fb:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.bar{margin-bottom:6px}
+.note{flex:none;margin:0 16px calc(var(--sb) + 8px);text-align:center;font:500 11px/1.35 Inter,sans-serif;color:var(--muted)}
 .recinfo{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .card .chip{background:var(--soft);border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
 .bar:focus-within{box-shadow:inset 0 1px 0 var(--gi),0 0 0 1.5px color-mix(in srgb,var(--blue) 55%,transparent),0 14px 30px -16px rgba(20,30,70,.35)}
@@ -193,6 +200,7 @@ textarea,textarea:focus,textarea:focus-visible{outline:none!important;box-shadow
       <button type="button" class="round mic" id="mic" aria-label="Ovozli savol"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
       <button class="round send" id="send" aria-label="Yuborish" disabled><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
     </form>
+    <p class="note">NaSher AI huquqiy xulosa o'rnini bosmaydi. Har bir havolani lex.uz'da tekshiring.</p>
   </div>
 </div>
 <div class="scrim" id="scrim"></div>
@@ -270,7 +278,12 @@ function addAnswer(r) {
   const body = render(md, cites);
   card.innerHTML = head + `<div class="md">${body}</div>` +
     (cites.length ? `<div class="cites">${cites.map((c, i) => `<button class="chip g" data-i="${i}"><span class="d"></span>${i + 1} · ${esc(docOf(c.url))}</button>`).join("")}</div>` : "") +
-    `<div class="foot">${(r.havolalar || cites.length) ? `<span class="ok">✓ ${r.havolalar || cites.length} ta iqtibos tekshirildi</span>` : ""}${r.soniya ? `<span>· ${r.soniya} s</span>` : ""}<button class="copy" type="button">Nusxalash</button></div>`;
+    `<div class="foot">${(r.havolalar || cites.length) ? `<span class="ok">✓ ${r.havolalar || cites.length} ta iqtibos tekshirildi</span>` : ""}${r.soniya ? `<span>· ${r.soniya} s</span>` : ""}${r.id ? `<span class="fbs"><button class="fb" type="button" data-v="1" aria-label="Foydali javob"><svg viewBox="0 0 24 24"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg></button><button class="fb" type="button" data-v="-1" aria-label="Foydali emas"><svg viewBox="0 0 24 24"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"/></svg></button></span>` : ""}<button class="copy" type="button">Nusxalash</button></div>`;
+  // Baho: qayta bosilsa bekor bo'ladi; saqlanmasa eski holatga qaytadi
+  let baho = r.baho || 0; const fbs = [...card.querySelectorAll(".fb")];
+  const paint = () => fbs.forEach((b) => { const on = +b.dataset.v === baho; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+  paint(); fbs.forEach((b) => b.onclick = async () => { const v = +b.dataset.v, old = baho; baho = baho === v ? 0 : v; paint(); haptic();
+    try { const x = await call({ bahoId: r.id, baho }); if (!x.ok) throw 0; } catch (e) { baho = old; paint(); showError("Baho saqlanmadi. Qayta urinib ko'ring."); } });
   card.querySelectorAll("[data-i]").forEach((el) => { const open = () => openSheet(cites[+el.dataset.i], +el.dataset.i, card); el.onclick = open; el.onkeydown = (e) => { if (e.key === "Enter") open(); }; });
   card.querySelector(".copy").onclick = async (e) => { const plain = r.javob.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/\*\*/g, ""); try { await navigator.clipboard.writeText(plain); e.target.textContent = "Nusxalandi ✓"; } catch (x) { e.target.textContent = "Nusxalab bo'lmadi"; } haptic(); setTimeout(() => e.target.textContent = "Nusxalash", 1800); };
   list.appendChild(card);
@@ -394,7 +407,7 @@ async function openChat(n, yangi) {
     if (!r.ok) { if (j.qr) lockScreen(j.xato); else showError(j.xato || "Kirish rad etildi"); q.disabled = true; mic.disabled = true; send.disabled = true; return; }
     $("#form").hidden = false; $("#menu").hidden = false; $("#yangi2").hidden = false; q.disabled = false; fitQ();
     ses = j.sessiya; ism = j.ism || ism;
-    if ((j.tarix || []).length) { for (const t of j.tarix) { addMe(t.savol); addAnswer({ javob: t.javob }); } scroller.scrollTop = scroller.scrollHeight; } else welcome();
+    if ((j.tarix || []).length) { for (const t of j.tarix) { addMe(t.savol); addAnswer({ javob: t.javob, id: t.id, baho: t.baho }); } scroller.scrollTop = scroller.scrollHeight; } else welcome();
   } catch (e) { if (my !== seq) return; list.innerHTML = ""; showError("Server bilan aloqa yo'q. Internetni tekshiring."); }
   loadHistory();
 }
