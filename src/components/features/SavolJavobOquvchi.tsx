@@ -11,7 +11,6 @@ import { useToast } from '@/hooks/use-toast';
 import { useLang } from '@/contexts/LangContext';
 import { supabase } from '@/lib/supabase';
 import { cn } from '@/lib/utils';
-import { isDemoAvailable, markDemoUsed } from '@/lib/demo';
 import { postRouteChange } from '@/lib/deepLink';
 
 interface Bolim {
@@ -41,33 +40,13 @@ export default function SavolJavobOquvchi() {
             <Layers className="h-8 w-8 text-blue-500" />
           </div>
           <h2 className="text-xl font-black text-slate-800 mb-2">{t('sj.title')}</h2>
-          {isDemoAvailable('savoljavob') ? (
-            <>
-              <p className="text-sm text-slate-400 mb-2">Bitta savol-javobni bepul ko'rishingiz mumkin</p>
-              <p className="text-xs text-emerald-600 font-semibold bg-emerald-50 px-3 py-1.5 rounded-xl inline-block mb-5">🎁 Demo: 1 ta bepul urinish</p>
-            </>
-          ) : (
-            <p className="text-sm text-slate-400 mb-6">Savol-javob bo'limiga kirish uchun tizimga kiring</p>
-          )}
-          <div className="space-y-2">
-            {isDemoAvailable('savoljavob') && (
-              <button
-                onClick={() => {
-                  markDemoUsed('savoljavob');
-                  window.dispatchEvent(new CustomEvent('demo-sj-start'));
-                }}
-                className="w-full inline-flex items-center justify-center gap-2 px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl font-bold text-sm transition-all shadow-lg shadow-emerald-600/25 active:scale-95"
-              >
-                Demo ko'rish
-              </button>
-            )}
-            <button
-              onClick={() => window.dispatchEvent(new CustomEvent('open-login-modal'))}
-              className="w-full inline-flex items-center justify-center gap-2 px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl font-bold text-sm transition-all shadow-lg shadow-blue-600/25 active:scale-95"
-            >
-              Tizimga kirish
-            </button>
-          </div>
+          <p className="text-sm text-slate-400 mb-6">Savol-javob bo'limidan foydalanish uchun tizimga kiring</p>
+          <button
+            onClick={() => window.dispatchEvent(new CustomEvent('open-login-modal'))}
+            className="w-full inline-flex items-center justify-center gap-2 px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl font-bold text-sm transition-all shadow-lg shadow-blue-600/25 active:scale-95"
+          >
+            Tizimga kirish
+          </button>
         </div>
       </motion.div>
     );
@@ -79,13 +58,6 @@ export default function SavolJavobOquvchi() {
   const [tanlanganBolim, setTanlanganBolim] = useState<Bolim | null>(null);
   const [tanlanganBob, setTanlanganBob] = useState<Bob | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
-
-  // Demo: tizimga kirilmagan holda demo boshlash signalini eshitish
-  useEffect(() => {
-    const handler = () => { yuklash(); };
-    window.addEventListener('demo-sj-start', handler);
-    return () => window.removeEventListener('demo-sj-start', handler);
-  }, []);
 
   // Deep-link: tashqaridan bolim/bob ochish
   useEffect(() => {
@@ -162,7 +134,7 @@ export default function SavolJavobOquvchi() {
   };
 
   const bobOch = async (bob: Bob, bolim: Bolim) => {
-    if (!isAuthenticated && !isDemoAvailable('savoljavob')) {
+    if (!isAuthenticated) {
       window.dispatchEvent(new CustomEvent('open-login-modal'));
       return;
     }
@@ -172,8 +144,7 @@ export default function SavolJavobOquvchi() {
     try {
       const { data } = await supabase.from('sj_savollar').select('*').eq('bob_id', bob.id).order('tartib');
       if (!data?.length) { toast({ title: t('common.error'), variant: 'destructive' }); return; }
-      const savollarData = !isAuthenticated ? data.slice(0, 1) : data;
-      setSavollar(savollarData);
+      setSavollar(data);
       setJoriyIndex(0);
       setJavobKorsat(false);
       setOchiqRejim(false);
