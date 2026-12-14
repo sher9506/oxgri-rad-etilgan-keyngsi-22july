@@ -10,7 +10,7 @@ import { useLang } from '@/contexts/LangContext';
 import { supabase } from '@/lib/supabase';
 import SecureViewer from './SecureViewer';
 import { isDemoAvailable, markDemoUsed } from '@/lib/demo';
-import { parseOqMatSubPath, postRouteChange, getCurrentCleanPath } from '@/lib/deepLink';
+import { parseOqMatSubPath, parseDeepLink, postRouteChange, getCurrentCleanPath } from '@/lib/deepLink';
 
 interface Material {
   id: string; bob_id: string; bolim_id: string; nomi: string;
@@ -61,7 +61,13 @@ export default function OquvMateriallarOquvchi() {
   const [sahifa, setSahifa] = useState<'bolimlar' | 'boblar' | 'material'>('bolimlar');
   const [qidiruv, setQidiruv] = useState('');
   const [pendingMaterialId, setPendingMaterialId] = useState<string | null>(null);
-  const [pendingDeepSubPath, setPendingDeepSubPath] = useState<string | null>(null);
+  // URL dagi ?tab=oqmatlar/... ni mount paytida o'qiydi — 800ms taymer event'i
+  // lazy chunk yuklanishidan oldin otib ketadigan bo'lsa ham material ochiladi
+  const [pendingDeepSubPath, setPendingDeepSubPath] = useState<string | null>(() => {
+    const dl = parseDeepLink();
+    if (dl && dl.activeTab === 'oqmatlar' && dl.subPath) return dl.subPath;
+    return null;
+  });
   // hover tracking
   const [hoveredId, setHoveredId] = useState<string | null>(null);
 
@@ -123,12 +129,23 @@ export default function OquvMateriallarOquvchi() {
       if (materialId) {
         const allMats = (targetBolim._boblar || []).flatMap(b => b._materiallar || []);
         const mat = allMats.find(m => m.id === materialId);
-        if (mat) { setTanlanganMaterial(mat); setSahifa('material'); }
+        if (mat) {
+          if (!isAuthenticated) {
+            if (isDemoAvailable('material')) {
+              markDemoUsed('material');
+              setTanlanganMaterial(mat); setSahifa('material');
+            } else {
+              openLogin();
+            }
+          } else {
+            setTanlanganMaterial(mat); setSahifa('material');
+          }
+        }
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
+      setPendingDeepSubPath(null);
     }
-    setPendingDeepSubPath(null);
-  }, [pendingDeepSubPath, bolimlar]);
+  }, [pendingDeepSubPath, bolimlar, isAuthenticated]);
 
   const openLogin = () => window.dispatchEvent(new CustomEvent('open-login-modal'));
   const oquvchiIsmi = user ? `${user.ism} ${user.familiya}` : '';
