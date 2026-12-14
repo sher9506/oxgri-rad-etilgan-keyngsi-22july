@@ -303,6 +303,40 @@ export default function SavolJavobUstoz() {
 
   const namunaCopy = () => { navigator.clipboard.writeText(NAMUNA); setNamunaCopied(true); setTimeout(() => setNamunaCopied(false), 2000); };
 
+  const yangiBobFaylYukla = async (tempId: string, file: File) => {
+    try {
+      const res = await fayldanSavolJavobOla(file);
+      if (res.xato) { toast({ title: 'Xato', description: res.xato, variant: 'destructive' }); return; }
+      yangiBobUpdate(tempId, 'pasteMatn', res.matn.slice(0, 20000));
+      if (res.savollar.length === 0) {
+        yangiBobUpdate(tempId, 'parsedSavollar', []);
+        toast({ title: 'Savol topilmadi', description: "Fayl o'qildi, lekin savol-javob formati topilmadi. Matnni pastdagi maydonda tekshiring.", variant: 'destructive' });
+        return;
+      }
+      yangiBobUpdate(tempId, 'parsedSavollar', res.savollar);
+      toast({ title: `${res.savollar.length} ta savol topildi` });
+    } catch (e: any) {
+      toast({ title: 'Fayl o\'qilmadi', description: e.message || 'Faylni qayta tanlang.', variant: 'destructive' });
+    }
+  };
+
+  const pasteModalFaylYukla = async (file: File) => {
+    try {
+      const res = await fayldanSavolJavobOla(file);
+      if (res.xato) { toast({ title: 'Xato', description: res.xato, variant: 'destructive' }); return; }
+      setPasteMatn(res.matn.slice(0, 20000));
+      if (res.savollar.length === 0) {
+        setParsedSavollar([]);
+        toast({ title: 'Savol topilmadi', description: "Fayl o'qildi, lekin savol-javob formati topilmadi. Matnni pastdagi maydonda tekshiring.", variant: 'destructive' });
+        return;
+      }
+      setParsedSavollar(res.savollar);
+      toast({ title: `${res.savollar.length} ta savol topildi` });
+    } catch (e: any) {
+      toast({ title: 'Fayl o\'qilmadi', description: e.message || 'Faylni qayta tanlang.', variant: 'destructive' });
+    }
+  };
+
   if (!user || user.rol !== 'ustoz') return <Card className="max-w-md mx-auto mt-12"><CardContent className="py-12 text-center text-gray-500">Ushbu bo'lim faqat ustozlar uchun</CardContent></Card>;
 
   return (
@@ -374,28 +408,19 @@ export default function SavolJavobUstoz() {
                 {yb.ochiq && (
                   <CardContent className="pt-4 pb-5 space-y-4">
                     <input value={yb.nomi} onChange={e => yangiBobUpdate(yb.tempId, 'nomi', e.target.value)} placeholder="Bob nomi..." className="w-full px-3 py-2.5 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-indigo-400 text-sm" />
-                    <div className="flex items-center gap-3">
-                      <label className="flex items-center gap-2 px-4 py-2.5 bg-teal-50 hover:bg-teal-100 text-teal-700 rounded-xl text-sm font-bold border-2 border-teal-200 cursor-pointer transition-colors flex-shrink-0">
-                        <FileText className="h-4 w-4" />Fayldan yuklash (.docx, .pdf, .txt)
-                        <input type="file" accept=".docx,.pdf,.txt,.md,.xlsx,.xls,.csv" className="hidden"
-                          onChange={async e => {
-                            const f = e.target.files?.[0];
-                            if (!f) return;
-                            fayldanSavolJavobOla(f).then(res => {
-                              if (res.xato) { toast({ title: 'Xato', description: res.xato, variant: 'destructive' }); return; }
-                              if (res.savollar.length === 0) {
-                                toast({ title: 'Savol topilmadi', description: "Fayl o'qildi, lekin savol-javob formati topilmadi. Qo'lda paste qilib tekshiring.", variant: 'destructive' });
-                                yangiBobUpdate(yb.tempId, 'pasteMatn', res.matn.slice(0, 20000));
-                                return;
-                              }
-                              yangiBobUpdate(yb.tempId, 'pasteMatn', res.matn.slice(0, 20000));
-                              yangiBobUpdate(yb.tempId, 'parsedSavollar', res.savollar);
-                              toast({ title: `${res.savollar.length} ta savol topildi` });
-                            });
-                            e.target.value = '';
-                          }} />
-                      </label>
-                      <span className="text-xs text-gray-400">yoki pastdagi maydonga qo'lda joylang</span>
+                    <div className="rounded-xl border-2 border-teal-200 bg-teal-50/70 p-3 space-y-2">
+                      <p className="text-xs font-black uppercase tracking-wide text-teal-800">Fayldan savollarni ajratish</p>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <label className="flex items-center justify-center gap-2 px-3 py-3 bg-white hover:bg-teal-100 text-teal-700 rounded-lg text-sm font-bold border border-teal-300 cursor-pointer transition-colors">
+                          <FileText className="h-4 w-4" />Word (.docx)
+                          <input type="file" accept=".docx" className="hidden" onChange={e => { const f = e.target.files?.[0]; if (f) void yangiBobFaylYukla(yb.tempId, f); e.target.value = ''; }} />
+                        </label>
+                        <label className="flex items-center justify-center gap-2 px-3 py-3 bg-white hover:bg-teal-100 text-teal-700 rounded-lg text-sm font-bold border border-teal-300 cursor-pointer transition-colors">
+                          <FileText className="h-4 w-4" />PDF (.pdf)
+                          <input type="file" accept=".pdf" className="hidden" onChange={e => { const f = e.target.files?.[0]; if (f) void yangiBobFaylYukla(yb.tempId, f); e.target.value = ''; }} />
+                        </label>
+                      </div>
+                      <p className="text-xs text-teal-700">Fayl tanlang — savol va javoblar avtomatik ajratiladi.</p>
                     </div>
                     <textarea value={yb.pasteMatn} onChange={e => yangiBobUpdate(yb.tempId, 'pasteMatn', e.target.value)} placeholder={`1. Savol\nJavob: Javob matni`} rows={5} className="w-full px-3 py-2.5 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-indigo-400 text-sm font-mono resize-y" />
                     <button onClick={() => { const p = parseSavolJavob(yb.pasteMatn); yangiBobUpdate(yb.tempId, 'parsedSavollar', p); }} disabled={!yb.pasteMatn.trim()}
@@ -512,25 +537,19 @@ export default function SavolJavobUstoz() {
               <button onClick={() => { setPasteModal(null); setPasteMatn(''); setParsedSavollar([]); }} className="hover:bg-white/20 p-2 rounded-xl">&times;</button>
             </div>
             <div className="p-6 space-y-5">
-              <div>
-                <label className="text-sm font-bold text-gray-700 mb-1.5 block">Fayldan yuklash (.docx, .pdf, .txt):</label>
-                <label className="flex items-center justify-center gap-2 px-4 py-3 bg-teal-50 hover:bg-teal-100 text-teal-700 rounded-xl text-sm font-bold border-2 border-dashed border-teal-300 cursor-pointer transition-colors">
-                  <FileText className="h-4 w-4" />Fayl tanlash — savollar avtomatik ajratib olinadi
-                  <input type="file" accept=".docx,.pdf,.txt,.md,.xlsx,.xls,.csv" className="hidden"
-                    onChange={async e => {
-                      const f = e.target.files?.[0];
-                      if (!f) return;
-                      const res = await fayldanSavolJavobOla(f);
-                      if (res.xato) { toast({ title: 'Xato', description: res.xato, variant: 'destructive' }); return; }
-                      if (res.savollar.length === 0) {
-                        toast({ title: 'Savol topilmadi', description: "Fayl o'qildi, lekin savol-javob formati topilmadi. Pastga qo'lda joylang.", variant: 'destructive' });
-                        setPasteMatn(res.matn.slice(0, 20000)); setParsedSavollar([]); return;
-                      }
-                      setPasteMatn(res.matn.slice(0, 20000));
-                      setParsedSavollar(res.savollar);
-                      toast({ title: `${res.savollar.length} ta savol topildi` });
-                    }} />
-                </label>
+              <div className="rounded-xl border-2 border-teal-200 bg-teal-50/70 p-3 space-y-2">
+                <p className="text-sm font-black text-teal-800">Fayldan savollarni ajratish</p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <label className="flex items-center justify-center gap-2 px-3 py-3 bg-white hover:bg-teal-100 text-teal-700 rounded-lg text-sm font-bold border border-teal-300 cursor-pointer transition-colors">
+                    <FileText className="h-4 w-4" />Word (.docx)
+                    <input type="file" accept=".docx" className="hidden" onChange={e => { const f = e.target.files?.[0]; if (f) void pasteModalFaylYukla(f); e.target.value = ''; }} />
+                  </label>
+                  <label className="flex items-center justify-center gap-2 px-3 py-3 bg-white hover:bg-teal-100 text-teal-700 rounded-lg text-sm font-bold border border-teal-300 cursor-pointer transition-colors">
+                    <FileText className="h-4 w-4" />PDF (.pdf)
+                    <input type="file" accept=".pdf" className="hidden" onChange={e => { const f = e.target.files?.[0]; if (f) void pasteModalFaylYukla(f); e.target.value = ''; }} />
+                  </label>
+                </div>
+                <p className="text-xs text-teal-700">Fayl tanlang — savol va javoblar avtomatik ajratiladi.</p>
               </div>
               <div>
                 <label className="text-sm font-bold text-gray-700 mb-1.5 block">Savollarni paste qiling:</label>
