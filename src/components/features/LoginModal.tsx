@@ -331,6 +331,22 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
     }
   };
 
+  const parolTiklashFn = async (body: Record<string, unknown>) => {
+    const response = await fetch(
+      `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/ustoz-parol-tiklash`,
+      {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(body),
+      }
+    );
+    const data = await response.json().catch(() => null);
+    if (!response.ok || !data?.ok) throw new Error(data?.error || 'Server xatosi');
+  };
+
   const handleUstozParolUnutildiOtp = async () => {
     const loginId = getUstozResetLoginId();
     if (!isUstozResetPhoneValid()) {
@@ -338,24 +354,9 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
     }
     setYuklanyapti(true);
     try {
-      const loginVariants = [loginId, '+' + loginId];
-      const { data: ustoz } = await supabase.from('ustoz').select('id, full_name, phone, telegram_chat_id, username')
-        .or(`phone.in.(${loginVariants.map(v => `"${v}"`).join(',')}),username.in.(${loginVariants.map(v => `"${v}"`).join(',')})`)
-        .maybeSingle();
-      if (!ustoz) { toast({ title: 'Topilmadi', description: 'Bu telefon raqam bilan ustoz topilmadi', variant: 'destructive' }); setYuklanyapti(false); return; }
-      if (!ustoz.telegram_chat_id) { toast({ title: 'Telegram ulanmagan', variant: 'destructive' }); setYuklanyapti(false); return; }
-      const otpKod = Math.floor(10000 + Math.random() * 90000).toString();
-      await supabase.from('parol_reset_kodlar').insert({ login_id: loginId, kod: otpKod, faol: true });
-      const { data: tokenData } = await supabase.from('settings').select('text_value').eq('key', 'TELEGRAM_TOKEN').maybeSingle();
-      if (!tokenData?.text_value) { toast({ title: 'Bot sozlanmagan', variant: 'destructive' }); setYuklanyapti(false); return; }
-      await supabase.functions.invoke('telegram-api', {
-        body: {
-          token: tokenData.text_value,
-          method: 'sendMessage',
-          body: { chat_id: ustoz.telegram_chat_id, text: `🔐 <b>Parolni tiklash kodi (Ustoz)</b>\n\nKodingiz: <code>${otpKod}</code>\n\n⚠️ 10 daqiqa amal qiladi.`, parse_mode: 'HTML' },
-        },
-      });
-      setUstozResetObj(ustoz);
+      // Token va OTP kod server tomonda qoladi — mijoz ularni ko'rmaydi
+      await parolTiklashFn({ action: 'yubor', login_id: loginId });
+      setUstozResetObj({ login_id: loginId });
       setUstozLoginBosqich('otp_kiriting');
       toast({ title: '✅ Kod yuborildi!' });
     } catch (e: any) {
@@ -370,9 +371,7 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
     setYuklanyapti(true);
     try {
       const loginId = getUstozResetLoginId();
-      const { data: kod } = await supabase.from('parol_reset_kodlar').select('*')
-        .eq('login_id', loginId).eq('kod', ustozResetOtp).eq('faol', true).gte('expires_at', new Date().toISOString()).maybeSingle();
-      if (!kod) { toast({ title: "Kod noto'g'ri yoki muddati o'tgan", variant: 'destructive' }); setYuklanyapti(false); return; }
+      await parolTiklashFn({ action: 'tasdiq', login_id: loginId, kod: ustozResetOtp });
       setUstozLoginBosqich('yangi_parol');
       toast({ title: '✅ Tasdiqlandi!' });
     } catch (e: any) {
@@ -387,9 +386,7 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
     if (!/[A-Z]/.test(ustozResetYangiParol) || !/[0-9]/.test(ustozResetYangiParol)) { toast({ title: 'Zaif parol', variant: 'destructive' }); return; }
     setYuklanyapti(true);
     try {
-      const hash = await parolHashla(ustozResetYangiParol);
-      await supabase.from('ustoz').update({ parol_hash: hash }).eq('id', ustozResetObj.id);
-      await supabase.from('parol_reset_kodlar').update({ faol: false }).eq('login_id', getUstozResetLoginId()).eq('faol', true);
+      await parolTiklashFn({ action: 'saqlash', login_id: getUstozResetLoginId(), kod: ustozResetOtp, yangi_parol: ustozResetYangiParol });
       toast({ title: '✅ Parol yangilandi!' });
       setUstozLoginBosqich('kirish');
       setUstozResetPhone(''); setUstozResetOtp(''); setUstozResetYangiParol(''); setUstozResetObj(null);
