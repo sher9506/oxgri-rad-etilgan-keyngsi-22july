@@ -759,12 +759,12 @@ function HeroSection({ onNavigate }: { onNavigate: (tab: string) => void }) {
   useEffect(() => {
     supabase
       .from('blog_posts')
-      .select('title')
+      .select('sarlavha')
       .eq('status', 'published')
       .order('created_at', { ascending: false })
       .limit(1)
       .maybeSingle()
-      .then(({ data }) => { if (data?.title) setBlogTitle(data.title); });
+      .then(({ data }) => { if (data?.sarlavha) setBlogTitle(data.sarlavha); });
   }, []);
 
   return (
@@ -956,12 +956,12 @@ function FeatureGrid({ onNavigate }: { onNavigate: (tab: string) => void }) {
   useEffect(() => {
     supabase
       .from('blog_posts')
-      .select('title')
+      .select('sarlavha')
       .eq('status', 'published')
       .order('created_at', { ascending: false })
       .limit(1)
       .maybeSingle()
-      .then(({ data }) => { if (data?.title) setLatestBlogTitle(data.title); });
+      .then(({ data }) => { if (data?.sarlavha) setLatestBlogTitle(data.sarlavha); });
   }, []);
 
   const features = [

@@ -408,19 +408,21 @@ export default function SavolJavobUstoz() {
                 {yb.ochiq && (
                   <CardContent className="pt-4 pb-5 space-y-4">
                     <input value={yb.nomi} onChange={e => yangiBobUpdate(yb.tempId, 'nomi', e.target.value)} placeholder="Bob nomi..." className="w-full px-3 py-2.5 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-indigo-400 text-sm" />
-                    <div className="rounded-xl border-2 border-teal-200 bg-teal-50/70 p-3 space-y-2">
-                      <p className="text-xs font-black uppercase tracking-wide text-teal-800">Fayldan savollarni ajratish</p>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                        <label className="flex items-center justify-center gap-2 px-3 py-3 bg-white hover:bg-teal-100 text-teal-700 rounded-lg text-sm font-bold border border-teal-300 cursor-pointer transition-colors">
-                          <FileText className="h-4 w-4" />Word (.docx)
+                    <div className="rounded-2xl border-2 border-sky-300 bg-sky-50 p-4 space-y-3">
+                      <div>
+                        <p className="text-base font-black text-sky-900">Fayl yuklash</p>
+                        <p className="text-xs text-sky-700 mt-1">Word yoki PDF tanlang — savol va javoblar avtomatik ajratiladi.</p>
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <label className="flex items-center justify-center gap-2 min-h-14 px-4 py-3 bg-white hover:bg-teal-50 text-teal-800 rounded-xl text-base font-black border-2 border-teal-400 cursor-pointer transition-colors shadow-sm">
+                          <FileText className="h-5 w-5" />Word yuklash
                           <input type="file" accept=".docx" className="hidden" onChange={e => { const f = e.target.files?.[0]; if (f) void yangiBobFaylYukla(yb.tempId, f); e.target.value = ''; }} />
                         </label>
-                        <label className="flex items-center justify-center gap-2 px-3 py-3 bg-white hover:bg-teal-100 text-teal-700 rounded-lg text-sm font-bold border border-teal-300 cursor-pointer transition-colors">
-                          <FileText className="h-4 w-4" />PDF (.pdf)
+                        <label className="flex items-center justify-center gap-2 min-h-14 px-4 py-3 bg-white hover:bg-sky-100 text-sky-800 rounded-xl text-base font-black border-2 border-sky-400 cursor-pointer transition-colors shadow-sm">
+                          <FileText className="h-5 w-5" />PDF yuklash
                           <input type="file" accept=".pdf" className="hidden" onChange={e => { const f = e.target.files?.[0]; if (f) void yangiBobFaylYukla(yb.tempId, f); e.target.value = ''; }} />
                         </label>
                       </div>
-                      <p className="text-xs text-teal-700">Fayl tanlang — savol va javoblar avtomatik ajratiladi.</p>
                     </div>
                     <textarea value={yb.pasteMatn} onChange={e => yangiBobUpdate(yb.tempId, 'pasteMatn', e.target.value)} placeholder={`1. Savol\nJavob: Javob matni`} rows={5} className="w-full px-3 py-2.5 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-indigo-400 text-sm font-mono resize-y" />
                     <button onClick={() => { const p = parseSavolJavob(yb.pasteMatn); yangiBobUpdate(yb.tempId, 'parsedSavollar', p); }} disabled={!yb.pasteMatn.trim()}
@@ -537,19 +539,21 @@ export default function SavolJavobUstoz() {
               <button onClick={() => { setPasteModal(null); setPasteMatn(''); setParsedSavollar([]); }} className="hover:bg-white/20 p-2 rounded-xl">&times;</button>
             </div>
             <div className="p-6 space-y-5">
-              <div className="rounded-xl border-2 border-teal-200 bg-teal-50/70 p-3 space-y-2">
-                <p className="text-sm font-black text-teal-800">Fayldan savollarni ajratish</p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  <label className="flex items-center justify-center gap-2 px-3 py-3 bg-white hover:bg-teal-100 text-teal-700 rounded-lg text-sm font-bold border border-teal-300 cursor-pointer transition-colors">
-                    <FileText className="h-4 w-4" />Word (.docx)
+              <div className="rounded-2xl border-2 border-sky-300 bg-sky-50 p-4 space-y-3">
+                <div>
+                  <p className="text-base font-black text-sky-900">Fayl yuklash</p>
+                  <p className="text-xs text-sky-700 mt-1">Word yoki PDF tanlang — savol va javoblar avtomatik ajratiladi.</p>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <label className="flex items-center justify-center gap-2 min-h-14 px-4 py-3 bg-white hover:bg-teal-50 text-teal-800 rounded-xl text-base font-black border-2 border-teal-400 cursor-pointer transition-colors shadow-sm">
+                    <FileText className="h-5 w-5" />Word yuklash
                     <input type="file" accept=".docx" className="hidden" onChange={e => { const f = e.target.files?.[0]; if (f) void pasteModalFaylYukla(f); e.target.value = ''; }} />
                   </label>
-                  <label className="flex items-center justify-center gap-2 px-3 py-3 bg-white hover:bg-teal-100 text-teal-700 rounded-lg text-sm font-bold border border-teal-300 cursor-pointer transition-colors">
-                    <FileText className="h-4 w-4" />PDF (.pdf)
+                  <label className="flex items-center justify-center gap-2 min-h-14 px-4 py-3 bg-white hover:bg-sky-100 text-sky-800 rounded-xl text-base font-black border-2 border-sky-400 cursor-pointer transition-colors shadow-sm">
+                    <FileText className="h-5 w-5" />PDF yuklash
                     <input type="file" accept=".pdf" className="hidden" onChange={e => { const f = e.target.files?.[0]; if (f) void pasteModalFaylYukla(f); e.target.value = ''; }} />
                   </label>
                 </div>
-                <p className="text-xs text-teal-700">Fayl tanlang — savol va javoblar avtomatik ajratiladi.</p>
               </div>
               <div>
                 <label className="text-sm font-bold text-gray-700 mb-1.5 block">Savollarni paste qiling:</label>
