@@ -23,6 +23,13 @@ async function parolHashla(parol: string): Promise<string> {
   return Array.from(new Uint8Array(hash)).map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
+// Eski tizimdagi tuzsiz SHA-256 hash (password_hash ustuni uchun)
+async function sha256(parol: string): Promise<string> {
+  const data = new TextEncoder().encode(parol);
+  const hash = await crypto.subtle.digest('SHA-256', data);
+  return Array.from(new Uint8Array(hash)).map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
 function faceDistance(a: number[], b: number[]): number {
   if (!a || !b || a.length !== b.length) return 1;
   const faceapi = (window as any).faceapi;
@@ -290,10 +297,13 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
     setYuklanyapti(true);
     try {
       const hash = await parolHashla(ustozKirishParol);
+      // Eski akkauntlar paroli tuzsiz SHA-256 sifatida password_hash da saqlangan —
+      // eski parol bilan kirish uchun ikkala ustun ham tekshiriladi
+      const eskiHash = await sha256(ustozKirishParol);
       const loginVariants = [loginId, '+' + loginId];
       const { data: ustozData } = await supabase
         .from('ustoz')
-        .select('id, full_name, username, phone, status, parol_hash, blog_huquqi, ustoz_huquqi')
+        .select('id, full_name, username, phone, status, parol_hash, password_hash, blog_huquqi, ustoz_huquqi')
         .or(`phone.in.(${loginVariants.map(v => `"${v}"`).join(',')}),username.in.(${loginVariants.map(v => `"${v}"`).join(',')})`)
         .maybeSingle();
       if (ustozData) {
@@ -302,7 +312,9 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
           toast({ title: 'Kirish taqiqlangan', description: msg, variant: 'destructive' });
           setYuklanyapti(false); return;
         }
-        if (!ustozData.parol_hash || ustozData.parol_hash !== hash) {
+        const parolTogri = (ustozData.parol_hash && ustozData.parol_hash === hash)
+          || (ustozData.password_hash && ustozData.password_hash === eskiHash);
+        if (!parolTogri) {
           toast({ title: 'Xato', description: "Telefon raqam yoki parol noto'g'ri", variant: 'destructive' });
           setYuklanyapti(false); return;
         }
