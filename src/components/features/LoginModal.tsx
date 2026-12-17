@@ -16,20 +16,6 @@ interface LoginModalProps {
   onClose: () => void;
 }
 
-async function parolHashla(parol: string): Promise<string> {
-  const encoder = new TextEncoder();
-  const data = encoder.encode(parol + 'juris_salt_2024');
-  const hash = await crypto.subtle.digest('SHA-256', data);
-  return Array.from(new Uint8Array(hash)).map((b) => b.toString(16).padStart(2, '0')).join('');
-}
-
-// Eski tizimdagi tuzsiz SHA-256 hash (password_hash ustuni uchun)
-async function sha256(parol: string): Promise<string> {
-  const data = new TextEncoder().encode(parol);
-  const hash = await crypto.subtle.digest('SHA-256', data);
-  return Array.from(new Uint8Array(hash)).map((b) => b.toString(16).padStart(2, '0')).join('');
-}
-
 function faceDistance(a: number[], b: number[]): number {
   if (!a || !b || a.length !== b.length) return 1;
   const faceapi = (window as any).faceapi;
@@ -289,6 +275,14 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
     setUstozResetPhone(formatPhone(raw));
   };
 
+  // Ustoz login'i va parol tiklash serverda (ustoz-auth): brauzer parol xeshini ko'rmaydi.
+  const ustozAuth = async (body: Record<string, unknown>) => {
+    const { data, error } = await supabase.functions.invoke('ustoz-auth', { body });
+    if (error) throw new Error("Server bilan bog'lanib bo'lmadi. Qayta urinib ko'ring.");
+    if (data?.error) throw new Error(data.error);
+    return data;
+  };
+
   const handleUstozKirish = async () => {
     const loginId = getUstozLoginId();
     if (!isUstozPhoneValid() || !ustozKirishParol.trim()) {
@@ -296,34 +290,11 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
     }
     setYuklanyapti(true);
     try {
-      const hash = await parolHashla(ustozKirishParol);
-      // Eski akkauntlar paroli tuzsiz SHA-256 sifatida password_hash da saqlangan —
-      // eski parol bilan kirish uchun ikkala ustun ham tekshiriladi
-      const eskiHash = await sha256(ustozKirishParol);
-      const loginVariants = [loginId, '+' + loginId];
-      const { data: ustozData } = await supabase
-        .from('ustoz')
-        .select('id, full_name, username, phone, status, parol_hash, password_hash, blog_huquqi, ustoz_huquqi')
-        .or(`phone.in.(${loginVariants.map(v => `"${v}"`).join(',')}),username.in.(${loginVariants.map(v => `"${v}"`).join(',')})`)
-        .maybeSingle();
-      if (ustozData) {
-        if (ustozData.status !== 'approved') {
-          const msg = ustozData.status === 'pending' ? 'Hisobingiz hali admin tomonidan tasdiqlanmagan.' : "Hisobingiz rad etilgan.";
-          toast({ title: 'Kirish taqiqlangan', description: msg, variant: 'destructive' });
-          setYuklanyapti(false); return;
-        }
-        const parolTogri = (ustozData.parol_hash && ustozData.parol_hash === hash)
-          || (ustozData.password_hash && ustozData.password_hash === eskiHash);
-        if (!parolTogri) {
-          toast({ title: 'Xato', description: "Telefon raqam yoki parol noto'g'ri", variant: 'destructive' });
-          setYuklanyapti(false); return;
-        }
-        const parts = (ustozData.full_name || '').split(' ');
-        authLogin({ ism: parts[0] || 'Ustoz', familiya: parts.slice(1).join(' ') || '', rol: 'ustoz', login: ustozData.phone || ustozData.username, ustoz_id: ustozData.id, blog_huquqi: ustozData.blog_huquqi ?? false, ustoz_huquqi: ustozData.ustoz_huquqi ?? false });
-        toast({ title: 'Xush kelibsiz!', description: `${ustozData.full_name} — Ustoz` });
-        onClose(); return;
-      }
-      toast({ title: 'Xato', description: "Telefon raqam yoki parol noto'g'ri.", variant: 'destructive' });
+      const { token, ustoz } = await ustozAuth({ action: 'login', login: loginId, parol: ustozKirishParol });
+      const parts = (ustoz.full_name || '').split(' ');
+      authLogin({ ism: parts[0] || 'Ustoz', familiya: parts.slice(1).join(' ') || '', rol: 'ustoz', login: ustoz.phone || ustoz.username, ustoz_id: ustoz.id, blog_huquqi: ustoz.blog_huquqi, ustoz_huquqi: ustoz.ustoz_huquqi, session_token: token });
+      toast({ title: 'Xush kelibsiz!', description: `${ustoz.full_name} — Ustoz` });
+      onClose();
     } catch (e: any) {
       toast({ title: 'Xato', description: e.message, variant: 'destructive' });
     } finally {
@@ -331,32 +302,14 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
     }
   };
 
-  const parolTiklashFn = async (body: Record<string, unknown>) => {
-    const response = await fetch(
-      `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/ustoz-parol-tiklash`,
-      {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(body),
-      }
-    );
-    const data = await response.json().catch(() => null);
-    if (!response.ok || !data?.ok) throw new Error(data?.error || 'Server xatosi');
-  };
-
   const handleUstozParolUnutildiOtp = async () => {
-    const loginId = getUstozResetLoginId();
     if (!isUstozResetPhoneValid()) {
       toast({ title: 'Xato', description: "To'liq telefon raqam kiriting", variant: 'destructive' }); return;
     }
     setYuklanyapti(true);
     try {
-      // Token va OTP kod server tomonda qoladi — mijoz ularni ko'rmaydi
-      await parolTiklashFn({ action: 'yubor', login_id: loginId });
-      setUstozResetObj({ login_id: loginId });
+      await ustozAuth({ action: 'reset_send', login: getUstozResetLoginId() });
+      setUstozResetObj({ login: getUstozResetLoginId() });
       setUstozLoginBosqich('otp_kiriting');
       toast({ title: '✅ Kod yuborildi!' });
     } catch (e: any) {
@@ -367,15 +320,14 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
   };
 
   const handleUstozOtpTasdiqlash = async () => {
-    if (!ustozResetOtp || ustozResetOtp.length !== 5) { toast({ title: 'Xato', description: '5 xonali kodni kiriting', variant: 'destructive' }); return; }
+    if (!ustozResetOtp || ustozResetOtp.length !== 6) { toast({ title: 'Xato', description: '6 xonali kodni kiriting', variant: 'destructive' }); return; }
     setYuklanyapti(true);
     try {
-      const loginId = getUstozResetLoginId();
-      await parolTiklashFn({ action: 'tasdiq', login_id: loginId, kod: ustozResetOtp });
+      await ustozAuth({ action: 'reset_check', login: getUstozResetLoginId(), kod: ustozResetOtp });
       setUstozLoginBosqich('yangi_parol');
       toast({ title: '✅ Tasdiqlandi!' });
     } catch (e: any) {
-      toast({ title: 'Xato', description: e.message, variant: 'destructive' });
+      toast({ title: "Kod noto'g'ri yoki muddati o'tgan", description: e.message, variant: 'destructive' });
     } finally {
       setYuklanyapti(false);
     }
@@ -386,7 +338,7 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
     if (!/[A-Z]/.test(ustozResetYangiParol) || !/[0-9]/.test(ustozResetYangiParol)) { toast({ title: 'Zaif parol', variant: 'destructive' }); return; }
     setYuklanyapti(true);
     try {
-      await parolTiklashFn({ action: 'saqlash', login_id: getUstozResetLoginId(), kod: ustozResetOtp, yangi_parol: ustozResetYangiParol });
+      await ustozAuth({ action: 'reset_set', login: getUstozResetLoginId(), kod: ustozResetOtp, yangi_parol: ustozResetYangiParol });
       toast({ title: '✅ Parol yangilandi!' });
       setUstozLoginBosqich('kirish');
       setUstozResetPhone(''); setUstozResetOtp(''); setUstozResetYangiParol(''); setUstozResetObj(null);
@@ -717,7 +669,7 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
                     </button>
                     <h2 className="text-xl font-bold text-gray-900">Parolni <span style={{ color: '#24A1DE' }}>tiklash</span></h2>
                     <div className="rounded-2xl p-3 text-xs" style={{ background: '#eff6ff', border: '1px solid #bfdbfe', color: '#1e40af' }}>
-                      Telegramga bog'liq botga 5 xonali tasdiqlash kodi yuboriladi.
+                      Telegramga bog'liq botga 6 xonali tasdiqlash kodi yuboriladi.
                     </div>
                     <div className="space-y-3">
                       <div className="relative">
@@ -743,9 +695,9 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
                     <div className="space-y-3">
                       <div className="relative">
                         <KeyRound className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 pointer-events-none" />
-                        <input className={`${inputWithIcon} text-center text-2xl font-bold tracking-[0.5em]`} placeholder="_ _ _ _ _" value={ustozResetOtp} onChange={e => setUstozResetOtp(e.target.value.replace(/\D/g, '').slice(0, 5))} maxLength={5} inputMode="numeric" />
+                        <input className={`${inputWithIcon} text-center text-2xl font-bold tracking-[0.5em]`} placeholder="_ _ _ _ _ _" value={ustozResetOtp} onChange={e => setUstozResetOtp(e.target.value.replace(/\D/g, '').slice(0, 6))} maxLength={6} inputMode="numeric" />
                       </div>
-                      <button onClick={handleUstozOtpTasdiqlash} disabled={yuklanyapti || ustozResetOtp.length !== 5}
+                      <button onClick={handleUstozOtpTasdiqlash} disabled={yuklanyapti || ustozResetOtp.length !== 6}
                         className="w-full h-12 rounded-2xl text-white font-semibold text-sm flex items-center justify-center gap-2 disabled:opacity-50"
                         style={{ background: 'linear-gradient(135deg, #1a73e8, #24A1DE)' }}>
                         {yuklanyapti ? <><Loader2 className="h-4 w-4 animate-spin" />Tekshirilmoqda...</> : <><KeyRound className="h-4 w-4" />Kodni tasdiqlash</>}
