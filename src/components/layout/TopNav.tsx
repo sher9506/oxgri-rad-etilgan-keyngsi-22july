@@ -79,12 +79,15 @@ function buildNavGroups(
     label: 'Yana',
     items: isBlogOnly
       ? [
+          { id: 'ilmiy', label: 'Ilmiy ishlar', icon: GraduationCap, desc: 'Ustozlarning ilmiy maqolalari' },
           { id: 'yordam', label: 'Yordam', icon: HelpCircle, desc: 'Yordam markazi' },
         ]
       : [
           { id: 'kurslar', label: 'Kurslar', icon: BookMarked, desc: "O'quv kurslari" },
           { id: 'savol_javob', label: 'Savol–javoblar', icon: Layers, desc: "Savollarga javoblar kutubxonasi" },
           { id: 'reyting', label: 'Reyting', icon: TrendingUp, desc: "O'quvchilar reytingi" },
+          { id: 'blog', label: 'Blog', icon: Newspaper, desc: 'Yuridik maqolalar va tahlillar' },
+          { id: 'ilmiy', label: 'Ilmiy ishlar', icon: GraduationCap, desc: 'Ustozlarning ilmiy maqolalari' },
           { id: 'yordam', label: 'Yordam', icon: HelpCircle, desc: 'Yordam markazi' },
         ],
   };
@@ -95,7 +98,7 @@ function buildNavGroups(
   if (isUstoz && isBlogOnly) {
     kabinetGroup = {
       label: 'Kabinetim',
-      items: [{ id: 'blog_yozish', label: 'Blog yozish', icon: Newspaper, desc: 'Yangi maqola yozish' }],
+      items: [{ id: 'blog_yozish', label: 'Blog yozish', icon: Newspaper, desc: 'Yangi maqola yozish' }, { id: 'ilmiy_ishlar', label: 'Ilmiy ishlarim', icon: GraduationCap, desc: 'Google Scholar uchun' }],
     };
   } else if (isUstoz && !isBlogOnly) {
     const allItems: NavItem[] = [
@@ -103,6 +106,7 @@ function buildNavGroups(
       { id: 'testlar', label: 'Test kabineti', icon: BookOpen, desc: 'Testlar boshqaruvi' },
       { id: 'oquvchilar', label: "O'quvchilarim", icon: GraduationCap, desc: "O'quvchilar ro'yxati" },
       { id: 'blog_yozish', label: 'Blog yozish', icon: Newspaper, desc: 'Yangi maqola yozish' },
+      { id: 'ilmiy_ishlar', label: 'Ilmiy ishlarim', icon: GraduationCap, desc: 'Google Scholar uchun' },
     ];
     if (ustozBotRuxsat) {
       allItems.push({ id: 'bot_yangilik', label: 'Bot Yangilik', icon: MessageCircle, desc: 'Bot xabarnomasi' });

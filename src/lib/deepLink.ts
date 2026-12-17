@@ -22,6 +22,8 @@ export const TAB_PATHS: Record<string, string> = {
   royhat: 'royhat',
   yordam: 'yordam',
   nexus_ai: 'nasher-ai',   // ichki ID o'zgarmaydi, URL'da NaSher ko'rinadi
+  blog: 'blog',
+  ilmiy: 'ilmiy',
 };
 
 // TESKARI XARITA: path → activeTab
@@ -47,6 +49,8 @@ export const PATH_TO_TAB: Record<string, string> = {
   yordam: 'yordam',
   'nasher-ai': 'nexus_ai',
   nasher: 'nexus_ai',
+  blog: 'blog',
+  ilmiy: 'ilmiy',
 };
 
 // ── TOZA PATH OLISH ───────────────────────────────────────────────────────────
@@ -98,7 +102,9 @@ export interface DeepLinkResult {
 export function parseDeepLink(): DeepLinkResult | null {
   try {
     const url = new URL(window.location.href);
-    const tabParam = url.searchParams.get('tab');
+    // ?tab=... bo'lmasa toza path ham ishlaydi: fanfaster.uz/nasher-ai → NaSher chati
+    const pathTab = url.pathname.replace(/^\/+|\/+$/g, '');
+    const tabParam = url.searchParams.get('tab') || (PATH_TO_TAB[pathTab.split('/')[0]] ? pathTab : null);
     if (!tabParam) return null;
 
     const parts = tabParam.split('/').filter(Boolean);

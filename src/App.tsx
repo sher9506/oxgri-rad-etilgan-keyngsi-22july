@@ -1,5 +1,6 @@
 
 import { useState, useEffect, useRef, createContext, useContext, useMemo, lazy, Suspense, useCallback } from 'react';
+import { forgetAdminCode } from '@/lib/adminSettings';
 import type { CSSProperties } from 'react';
 import { useLocation } from 'react-router-dom';
 import TelegramCallback from '@/pages/TelegramCallback';
@@ -43,9 +44,12 @@ const YordamSahifa = lazy(() => import('@/components/features/YordamSahifa'));
 const SmartTalim = lazy(() => import('@/components/features/SmartTalim'));
 const BlogList = lazy(() => import('@/components/features/BlogList'));
 const BlogYozish = lazy(() => import('@/components/features/BlogYozish'));
+const IlmiyIshlarUstoz = lazy(() => import('@/components/features/IlmiyIshlarUstoz'));
+const IlmiyIshlarPublic = lazy(() => import('@/components/features/IlmiyIshlarPublic'));
 const BlogPostDetail = lazy(() => import('@/components/features/BlogPostDetail'));
 const BlogMuallif = lazy(() => import('@/components/features/BlogMuallif'));
 const TezOradaSahifa = lazy(() => import('@/components/features/TezOradaSahifa'));
+const BlogMualliflar = lazy(() => import('@/components/features/BlogMualliflar'));
 const MootCourtUstoz = lazy(() => import('@/components/features/MootCourtUstoz'));
 const MootCourtOquvchi = lazy(() => import('@/components/features/MootCourtOquvchi'));
 const HukmKabineti = lazy(() => import('@/components/features/HukmKabineti'));
@@ -91,6 +95,21 @@ export function useAdmin() {
   return useContext(AdminContext);
 }
 
+/** Blog maqolasi va ilmiy ish sahifalari asosiy ilovadan tashqarida — menyu bosilganda ilovaning o'sha bo'limiga o'tadi. */
+function StandaloneTopNav({ activeTab }: { activeTab: string }) {
+  const { logout } = useAuth();
+  const openTab = (tab: string, subPath?: string) =>
+    window.location.assign(`/?tab=${encodeURIComponent(subPath ? `${tab}/${subPath}` : tab)}`);
+  return (
+    <TopNav
+      activeTab={activeTab}
+      onTabChange={openTab}
+      onOpenLogin={() => window.location.assign('/')}
+      onLogout={() => { logout(); window.location.assign('/'); }}
+    />
+  );
+}
+
 function AppContent() {
   const getInitialTab = () => {
     const deepLink = parseDeepLink();
@@ -127,7 +146,7 @@ function AppContent() {
   const [adminView, setAdminView] = useState('ustoz');
 
   const loginAdmin = useCallback(() => setIsAdmin(true), []);
-  const logoutAdmin = useCallback(() => { setIsAdmin(false); setAdminView('ustoz'); }, []);
+  const logoutAdmin = useCallback(() => { forgetAdminCode(); setIsAdmin(false); setAdminView('ustoz'); }, []);
 
   useEffect(() => {
     const checkHash = () => {
@@ -256,7 +275,7 @@ function AppContent() {
       }
 
       if (isBlogOnly) {
-        const allowed = ['blog', 'blog_yozish', 'profil', 'haqida', 'yordam'];
+        const allowed = ['blog', 'blog_yozish', 'ilmiy', 'ilmiy_ishlar', 'profil', 'haqida', 'yordam'];
         if (!allowed.includes(activeTab)) {
           return <Suspense fallback={<LazyFallback />}><SaytHaqida onNavigate={(tab) => handleTabChange(tab)} /></Suspense>;
         }
@@ -287,6 +306,8 @@ function AppContent() {
       case 'smart_talim': return <Suspense fallback={<LazyFallback />}><SmartTalim onNavigateToMaterial={(bolimId, bobId, materialId) => { handleTabChange('oqmatlar'); setTimeout(() => { window.dispatchEvent(new CustomEvent('deeplink-oqmat', { detail: { subPath: `${bolimId}/${bobId || ''}/${materialId || ''}` } })); }, 600); }} /></Suspense>;
       case 'blog': return <Suspense fallback={<LazyFallback />}><BlogList /></Suspense>;
       case 'blog_yozish': return <Suspense fallback={<LazyFallback />}><BlogYozish /></Suspense>;
+      case 'ilmiy': return <Suspense fallback={<LazyFallback />}><IlmiyIshlarPublic /></Suspense>;
+      case 'ilmiy_ishlar': return <Suspense fallback={<LazyFallback />}><IlmiyIshlarUstoz /></Suspense>;
       case 'moot_court': return <Suspense fallback={<LazyFallback />}>{user?.rol === 'ustoz' ? <MootCourtUstoz /> : <MootCourtOquvchi />}</Suspense>;
       case 'qonun_bazasi': return <Suspense fallback={<LazyFallback />}><QonunlarBazasi /></Suspense>;
       case 'lex_uz_qidiruvchi': return <Suspense fallback={<LazyFallback />}><LexUzQidiruvchi /></Suspense>;
@@ -441,19 +462,33 @@ function RouterRoot() {
       </AuthProvider>
     );
   }
-  const blogPostMatch = location.pathname.match(/^\/blog\/([^/]+)$/);
-  if (blogPostMatch && blogPostMatch[1] !== 'muallif') {
+  const ilmiyMatch = location.pathname.match(/^\/ilmiy\/([a-z0-9-]+)\/?$/);
+  if (ilmiyMatch) {
     return (
       <LangProvider>
         <AuthProvider>
           <NotificationProvider>
             <div className="flex flex-col font-sans ff-full-height" style={{ overflow: 'hidden', background: 'var(--bg)' }}>
-              <TopNav
-                activeTab="blog"
-                onTabChange={() => {}}
-                onOpenLogin={() => {}}
-                onLogout={() => {}}
-              />
+              <StandaloneTopNav activeTab="ilmiy" />
+              <main className="flex-1 overflow-auto p-4 md:p-6" style={{ minHeight: 0, overscrollBehaviorY: 'contain', WebkitOverflowScrolling: 'touch' } as CSSProperties}>
+                <Suspense fallback={<div className="flex items-center justify-center py-16"><div className="h-7 w-7 rounded-full animate-spin" style={{ border: '2px solid var(--cobalt-1)', borderTopColor: 'transparent' }} /></div>}>
+                  <IlmiyIshlarPublic slug={ilmiyMatch[1]} />
+                </Suspense>
+              </main>
+            </div>
+          </NotificationProvider>
+        </AuthProvider>
+      </LangProvider>
+    );
+  }
+  const blogPostMatch = location.pathname.match(/^\/blog\/([^/]+)$/);
+  if (blogPostMatch && !['muallif', 'mualliflar', 'mavzular'].includes(blogPostMatch[1])) {
+    return (
+      <LangProvider>
+        <AuthProvider>
+          <NotificationProvider>
+            <div className="flex flex-col font-sans ff-full-height" style={{ overflow: 'hidden', background: 'var(--bg)' }}>
+              <StandaloneTopNav activeTab="blog" />
               <main className="flex-1 overflow-auto p-4 md:p-6" style={{ minHeight: 0, overscrollBehaviorY: 'contain', WebkitOverflowScrolling: 'touch' } as CSSProperties}>
                 <Suspense fallback={<div className="flex items-center justify-center py-16"><div className="h-7 w-7 rounded-full animate-spin" style={{ border: '2px solid var(--cobalt-1)', borderTopColor: 'transparent' }} /></div>}>
                   <BlogPostDetail slug={blogPostMatch[1]} />
@@ -472,7 +507,7 @@ function RouterRoot() {
           <NotificationProvider>
             <div className="min-h-screen font-sans" style={{ background: 'var(--bg)', color: 'var(--ink)' }}>
               <Suspense fallback={<div className="flex min-h-[560px] items-center justify-center"><div className="h-8 w-8 animate-spin rounded-full" style={{ border: '2px solid var(--cobalt-1)', borderTopColor: 'transparent' }} /></div>}>
-                <TezOradaSahifa sarlavha="Mualliflar" />
+                <BlogMualliflar />
               </Suspense>
             </div>
           </NotificationProvider>
