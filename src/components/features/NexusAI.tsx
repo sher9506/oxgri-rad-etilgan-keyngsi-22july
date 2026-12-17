@@ -2,7 +2,7 @@ import { useState, useRef, useEffect, useCallback, useMemo, lazy, Suspense } fro
 import {
   ArrowUp, Sparkles, Trash2, RotateCcw, Copy, Check,
   FileText, ExternalLink, AlertCircle, Clock, ChevronDown, Loader2,
-  Plus, MessageCircle, Info, X, PanelLeft, Zap, Search, Target, Wrench, Mic, Square,
+  Plus, MessageCircle, Info, X, PanelLeft, Zap, Search, Target, Wrench, Mic, Square, Users, MessageSquare,
 } from 'lucide-react';
 import { TOOL_BUTTONS } from '../../../supabase/functions/_shared/nasher-tools';
 
@@ -21,6 +21,7 @@ import ChannelPrompt from './nexus/ChannelPrompt';
 import AnswerText from './nexus/AnswerText';
 import { useVoiceRecorder, VOICE_MAX_SEC } from './nexus/useVoiceRecorder';
 import { useTelegramBackButton } from '@/lib/telegramBackButton';
+import { supabase } from '@/lib/supabase';
 import { stripSourceWords, prepareAnswer, useLexNames, lexDocName, useTypewriter } from '@/lib/nasherText';
 import './nexus-claude.css';
 
@@ -195,9 +196,27 @@ function NexusShell({
 
 /* ───────────────────────── NexusEmptyState ───────────────────────── */
 
+// Bosh ekrandagi ochiq statistika: jami foydalanuvchi va savollar (faqat ikki son). Olinmasa qator ko'rinmaydi.
+interface OchiqStatistika { foydalanuvchi: number; savollar: number }
+function useOchiqStatistika(): OchiqStatistika | null {
+  const [stat, setStat] = useState<OchiqStatistika | null>(null);
+  useEffect(() => {
+    let alive = true;
+    supabase.rpc('nasher_ochiq_statistika').then(({ data, error }) => {
+      if (error) { console.warn('[NaSher] statistika olinmadi:', error.message); return; }
+      const d = data as Partial<OchiqStatistika> | null;
+      if (alive && d && typeof d.foydalanuvchi === 'number' && typeof d.savollar === 'number') setStat({ foydalanuvchi: d.foydalanuvchi, savollar: d.savollar });
+    });
+    return () => { alive = false; };
+  }, []);
+  return stat;
+}
+const sonFormat = (n: number) => n.toLocaleString('ru-RU');
+
 function NexusEmptyState({ onPick, disabled }: { onPick: (q: string) => void; disabled: boolean }) {
   const reducedMotion = usePrefersReducedMotion();
   const canHover = useCanHover();
+  const stat = useOchiqStatistika();
 
   return (
     <div className="nc-empty">
@@ -209,6 +228,13 @@ function NexusEmptyState({ onPick, disabled }: { onPick: (q: string) => void; di
       <p className="nc-empty-desc">
         O'zbekiston qonunchiligi bo'yicha savolingizni yozing. Tegishli moddalar va tushuntirish bilan javob beradi.
       </p>
+      {stat && (
+        <div className="nc-stats" aria-label={`${sonFormat(stat.foydalanuvchi)} foydalanuvchi, ${sonFormat(stat.savollar)} savolga javob berilgan`}>
+          <Users aria-hidden="true" /><b>{sonFormat(stat.foydalanuvchi)}</b> foydalanuvchi
+          <span className="nc-stats-dot" aria-hidden="true">·</span>
+          <MessageSquare aria-hidden="true" /><b>{sonFormat(stat.savollar)}</b> savolga javob
+        </div>
+      )}
       <div className="nc-suggestions">
         {SAMPLE_QUESTIONS.map((q, i) => (
           <button key={q} onClick={() => !disabled && onPick(q)} className={`nc-suggestion-card ${i >= 3 ? 'nc-suggestion-mobile-hidden' : ''}`} disabled={disabled}>
