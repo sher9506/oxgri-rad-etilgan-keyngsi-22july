@@ -290,6 +290,26 @@
   animation: nc-fade-in 600ms var(--nc-ease) 500ms forwards;
 }
 
+/* Ochiq statistika qatori (bosh ekran) */
+.nc-stats {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 20px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: var(--nc-surface-2);
+  color: var(--nc-text-2);
+  font: 500 13px var(--nc-sans);
+  white-space: nowrap;
+  max-width: 100%;
+  opacity: 0;
+  animation: nc-fade-in 600ms var(--nc-ease) 550ms forwards;
+}
+.nc-stats b { color: var(--nc-text); font-weight: 700; }
+.nc-stats svg { width: 15px; height: 15px; color: var(--nc-accent); flex: none; }
+.nc-stats-dot { margin: 0 2px; color: var(--nc-text-3); }
+
 .nc-suggestions {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -2160,6 +2180,7 @@ ol.nc-answer-list {
   }
   .nc-empty-docstack { display: none; }
   .nc-empty-desc { display: none; }
+  .nc-stats { margin: 6px 0 16px; font-size: 12.5px; padding: 6px 12px; }
   .nc-cold-start { display: none; }
   .nc-empty { min-height: 320px; justify-content: center; }
 
